@@ -1,0 +1,12 @@
+{
+  "name": "aletek-fab-planner",
+  "private": true,
+  "type": "module",
+  "description": "Aletek Fab Week Planner, web edition: weekly fabrication plan, WIP and hours, synced through Supabase for iPads, phones and PCs",
+  "scripts": {
+    "sync-source": "node scripts/build.mjs --sync-source",
+    "build": "node scripts/build.mjs",
+    "dev": "node scripts/dev.mjs",
+    "standin": "node scripts/standin.mjs"
+  }
+}

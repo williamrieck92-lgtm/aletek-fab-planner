@@ -1,0 +1,1151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Aletek Fab Week Planner</title>
+<meta name="application-name" content="Fab Week Planner">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect x='4' y='4' width='92' height='92' rx='18' fill='%231a1819'/%3E%3Crect x='20' y='26' width='42' height='10' rx='5' fill='%23e30414'/%3E%3Crect x='32' y='45' width='48' height='10' rx='5' fill='%23ffffff'/%3E%3Crect x='20' y='64' width='50' height='10' rx='5' fill='%23e30414'/%3E%3C/svg%3E">
+<style>
+:root{--navy:#1a1819;--ink:#1a1819;--mute:#5c5c5c;--line:#dcdcdc;--bg:#f4f4f4;--card:#fff;--ok:#1c7c3c;--warn:#b86e00;--bad:#c40010;--acc:#e30414;--cust:#1c7ed6;--stock:#7048e8;--int:#868e96;--wip:#0ca678}
+*{box-sizing:border-box}
+body{margin:0;font:14px/1.4 Montserrat,"Segoe UI",system-ui,sans-serif;color:var(--ink);background:var(--bg)}
+header{background:var(--navy);color:#fff;padding:10px 18px;display:flex;align-items:center;gap:14px;flex-wrap:wrap;border-bottom:3px solid var(--acc)}
+header .logo{height:30px;display:block}
+header h1{font-size:17px;margin:0;font-weight:600;padding-left:14px;border-left:1px solid rgba(255,255,255,.35)}
+header .wk{opacity:.85}
+.sp{flex:1}
+nav{display:flex;gap:2px;padding:0 18px;background:#fff;border-bottom:1px solid var(--line);flex-wrap:wrap}
+nav button{border:0;background:none;padding:10px 14px;font:inherit;cursor:pointer;color:var(--mute);border-bottom:3px solid transparent}
+nav button.on{color:var(--navy);border-color:var(--acc);font-weight:600}
+nav .cnt{font-size:11px;background:#e9edf1;border-radius:9px;padding:0 6px;margin-left:4px}
+main{padding:14px 18px}
+h2{font-size:17px;margin:0 0 8px}
+.btn{border:1px solid var(--line);background:#fff;color:var(--ink);padding:6px 12px;border-radius:6px;font:inherit;cursor:pointer}
+.btn:hover{border-color:#9aa5b1}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:#fff}
+.btn.go{background:var(--wip);border-color:var(--wip);color:#fff}
+header .btn{background:rgba(255,255,255,.12);color:#fff;border-color:rgba(255,255,255,.3)}
+header .btn.pri{background:var(--acc);border-color:var(--acc)}
+.btn.sm{padding:2px 8px;font-size:12px}
+.btn:disabled{opacity:.5;cursor:default}
+.stats{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.stat{background:#fff;border:1px solid var(--line);border-radius:8px;padding:8px 12px;min-width:120px}
+.stat .v{font-size:20px;font-weight:600}
+.stat .l{font-size:12px;color:var(--mute)}
+.stat.bad .v{color:var(--bad)} .stat.warn .v{color:var(--warn)} .stat.good .v{color:var(--ok)}
+.wkboard{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:12px;align-items:start}
+.cbar{display:flex;height:12px;background:#e9ecef;border-radius:6px;overflow:hidden;margin-top:6px}.cbar i{display:block;height:100%}
+table.plan tr.prow{cursor:grab}table.plan tr.prow:hover td{background:#fff8f8}table.plan td{padding:5px 6px}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;background:var(--stock)}.dot.Customer{background:var(--cust)}.dot.Internal{background:var(--int)}
+.col{background:#e9edf1;border-radius:8px;padding:8px;min-height:200px}
+.col.drag{outline:2px dashed var(--acc)}
+.col h3{margin:0 0 4px;font-size:14px;display:flex;align-items:center;gap:6px}
+.col .cap{font-size:12px;color:var(--mute);margin-bottom:6px}
+.bar{height:6px;background:#d3d9df;border-radius:3px;overflow:hidden;margin-bottom:8px}
+.bar i{display:block;height:100%;background:var(--ok)}
+.bar.over i{background:var(--bad)}
+.card{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--stock);border-radius:6px;padding:6px 8px;margin-bottom:6px;cursor:grab;font-size:12.5px}
+.card.Customer{border-left-color:var(--cust)}
+.card.Internal{border-left-color:var(--int)}
+.tag.man{background:#f1f3f5;color:#343a40;border:1px dashed #868e96}
+.card.wipc{box-shadow:inset 0 0 0 1px var(--wip)}
+.card.done{opacity:.55}
+.card.done .r1 b{text-decoration:line-through}
+.card .r1{display:flex;gap:6px;align-items:center}
+.card .r1 b{font-size:13px}
+.card .hrs{margin-left:auto;font-weight:600;white-space:nowrap}
+.card .r2,.card .r3{color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.card .r4{display:flex;gap:6px;flex-wrap:wrap;margin-top:2px;align-items:center}
+.tag{font-size:11px;padding:0 6px;border-radius:9px;background:#edf0f3;color:#3d4852;white-space:nowrap}
+.tag.late{background:#ffe3e3;color:var(--bad);font-weight:600}
+.tag.zero{background:#fff3bf;color:#8a5a00}
+.tag.exp{background:var(--acc);color:#fff}
+.tag.pin{background:#d0ebff;color:#1864ab}
+.tag.split{background:#e5dbff;color:#5f3dc4}
+.tag.wip{background:#c3fae8;color:#087f5b;font-weight:600}
+.tag.gone{background:#ffe8cc;color:#a14b00}
+.tag.ok{background:#d3f9d8;color:var(--ok)}
+.sub{color:var(--mute);font-size:12px}
+.side details{margin-top:10px}
+.side summary{cursor:pointer;font-weight:600;font-size:13px;margin-bottom:6px}
+.panel{background:#fff;border:1px solid var(--line);border-radius:8px;padding:14px;margin-bottom:12px}
+.empty{text-align:center;padding:50px 20px}
+.drop{border:2px dashed #9aa5b1;border-radius:10px;padding:30px;margin:16px auto;max-width:520px;background:#fff}
+table{border-collapse:collapse;width:100%;background:#fff;font-size:12.5px}
+th,td{border-bottom:1px solid var(--line);padding:4px 6px;text-align:left;vertical-align:middle}
+th{background:#f8f9fa;position:sticky;top:0;white-space:nowrap}
+th[data-sort]{cursor:pointer}
+td.n,th.n{text-align:right}
+td input[type=number]{width:66px}
+td select{font:inherit}
+tr.done td{color:#9aa5b1}
+tr.tot td{font-weight:600;background:#f8f9fa}
+.tw{max-height:calc(100vh - 250px);overflow:auto;border:1px solid var(--line);border-radius:8px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+input,select,textarea{font:inherit;padding:4px 6px;border:1px solid var(--line);border-radius:5px}
+.form{display:grid;grid-template-columns:150px 1fr;gap:8px 12px;align-items:center}
+dialog{border:0;border-radius:10px;padding:0;max-width:600px;width:92vw;box-shadow:0 10px 40px rgba(0,0,0,.3)}
+dialog .dh{background:var(--navy);color:#fff;padding:10px 16px;font-weight:600}
+dialog .db{padding:16px}
+dialog .df{padding:10px 16px;border-top:1px solid var(--line);display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
+#toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#222;color:#fff;padding:8px 16px;border-radius:6px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:9}
+#toast.show{opacity:1}
+.caps input{width:64px}
+.chart{display:flex;align-items:flex-end;gap:6px;height:150px;padding:6px 0 0;border-bottom:1px solid var(--line);margin-bottom:4px;overflow-x:auto}
+.chart .wkc{display:flex;flex-direction:column;align-items:center;min-width:44px}
+.chart .bars{display:flex;align-items:flex-end;gap:2px;height:120px}
+.chart .bars i{display:block;width:14px;border-radius:2px 2px 0 0}
+.chart .lb{font-size:11px;color:var(--mute)}
+.key i{display:inline-block;width:10px;height:10px;border-radius:2px;margin:0 4px 0 10px;vertical-align:middle}
+#print{display:none}
+@media (max-width:1100px){.wkboard{grid-template-columns:minmax(0,1fr)}}
+@media print{
+ body>*:not(#print){display:none!important}
+ #print{display:block}
+ #print, #print *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+ #print{font-family:Montserrat,"Segoe UI",Arial,sans-serif;color:#1a1819}
+ #print .phead{display:flex;align-items:center;gap:14px;background:#1a1819;color:#fff;padding:12px 18px;border-bottom:4px solid #e30414}
+ #print .phead img{height:40px;display:block}
+ #print .phead .t{font-size:22px;font-weight:700;padding-left:14px;border-left:1px solid rgba(255,255,255,.4);line-height:1.2}
+ #print .phead .t small{display:block;font-size:13px;font-weight:400;opacity:.85}
+ #print .phead .m{margin-left:auto;text-align:right;font-size:12px;line-height:1.5;opacity:.9}
+ #print h3{margin:16px 0 6px;font-size:15px;padding-left:8px;border-left:4px solid #e30414;text-transform:uppercase;letter-spacing:.04em}
+ #print table{font-size:12px;border:1px solid #dcdcdc}
+ #print th{position:static;background:#1a1819;color:#fff;font-weight:600;padding:6px 7px}
+ #print td{padding:5px 7px}
+ #print tbody tr:nth-child(even) td{background:#f4f4f4}
+ #print tr{page-break-inside:avoid}
+ #print tbody tr.late td{background:#fde4e5}
+ #print tr.late td:first-child{box-shadow:inset 5px 0 0 #e30414;font-weight:700}
+ #print tr.late td.mb{color:#b3000f;font-weight:700}
+ #print tr.due td.mb{color:#a35a00;font-weight:700}
+ #print .lt{display:inline-block;background:#e30414;color:#fff;font-weight:700;font-size:.85em;padding:1px 5px;border-radius:3px;margin-left:3px}
+ #print .dw{display:inline-block;background:#f5a623;color:#1a1819;font-weight:700;font-size:.85em;padding:1px 5px;border-radius:3px;margin-left:3px}
+ #print td.box{text-align:center;font-size:15px}
+ #print td.wr{width:80px;border-left:1px solid #dcdcdc}
+ #print .pfoot{margin-top:10px;padding-top:4px;border-top:2px solid #e30414;font-size:11px;color:#5c5c5c;display:flex}
+ @page{size:A3 landscape;margin:10mm 10mm 14mm;@bottom-right{content:"Page " counter(page) " of " counter(pages);font:10px Montserrat,"Segoe UI",Arial,sans-serif;color:#5c5c5c}@bottom-left{content:"Aletek · Fabrication weekly plan";font:10px Montserrat,"Segoe UI",Arial,sans-serif;color:#5c5c5c}}
+}
+</style>
+</head>
+<body>
+<header>
+ <img class="logo" src="data:image/png;base64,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" alt="Aletek"><h1>Fab Week Planner</h1><span class="wk" id="wk"></span><span class="sp"></span><span id="sync"></span>
+ <button class="btn pri" data-act="import">Load supply chain file…</button>
+ <button class="btn" data-act="addJob">+ Add job</button>
+ <button class="btn" data-act="paste">Paste…</button>
+ <button class="btn" data-act="printWeek">Print week</button>
+</header>
+<nav id="tabs"></nav>
+<main id="app"></main>
+<dialog id="dlg"></dialog>
+<div id="toast"></div>
+<div id="print"></div>
+<input type="file" id="file" accept=".xlsx,.xlsm,.csv,.txt" hidden>
+<script>
+'use strict';
+/* ================= Aletek Fab Week Planner =================
+   End to end: load the weekly supply chain export (.xlsx) → plan Mon–Fri
+   against daily hours → track jobs in progress (WIP) and the hours booked
+   on them → log completed jobs with actual hours → report hours by week.
+   Everything is stored in this browser (localStorage). */
+
+const DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri'];
+const KEY = 'aletek-fab-week-planner-v1';
+const DEF = {
+  weekNo: '', weekStart: '', fileName: '', importedAt: '', jobs: [], ov: {},
+  wip: {},      // mo -> { key, j: job snapshot, started, src: 'file'|'hand', remain, by }
+  book: {},     // id -> { w: wip key, mo, date, h, by }   hours booked on WIP jobs
+  log: {},      // id -> completed job { id, mo, date, weekStart, weekNo, day, plannedH, actualH, by, wkey, wip, ... }
+  weeks: {},    // weekStart -> { weekNo, cap, fileName }
+  manual: {},   // mo -> job added by hand (internal work, expedites not in the file)
+  dead: {},     // 'collection:key' -> time deleted (so deletions survive merging)
+  metaT: 0, setT: 0,
+  set: { weekCap: 450, capMode: 'file', fileHours: null, custShare: null,
+    order: ['WIP', 'Weld Out', 'Fabrication', 'Processing', 'Queued'],
+    excl: ['Powder Coating', 'Service'],
+    wipSt: ['WIP', 'Weld Out', 'Fabrication', 'Processing'] }
+};
+const ME_KEY = 'aletek-fab-week-planner-me';
+let S, TAB = 'board', Q = { text: '', where: '', sort: 'plan', dir: 1 }, LW = '';
+const me = () => localStorage.getItem(ME_KEY) || '';
+
+function load() {
+  try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && Array.isArray(s.jobs)) return upgrade(s); } catch (e) { }
+  return structuredClone(DEF);
+}
+function upgrade(s) {
+  const o = Object.assign(structuredClone(DEF), s, { set: Object.assign(structuredClone(DEF.set), s.set) });
+  // earlier versions: "done" tick on the plan, log as a list, bookings inside each WIP job
+  if (s.set && s.set.caps && s.set.weekCap == null) o.set.weekCap = sum(s.set.caps, x => x);
+  delete o.set.caps;
+  for (const m in o.ov) { const v = o.ov[m]; delete v.done; if (v.day != null) { v.must = true; delete v.day; } if (!realKeys(v).length) delete o.ov[m]; }
+  if (Array.isArray(o.log)) { const L = {}; for (const l of o.log) { l.id = l.id || uid(); L[l.id] = l; } o.log = L; }
+  for (const m in o.wip) { const w = o.wip[m]; w.key = w.key || uid(); if (Array.isArray(w.book)) { for (const b of w.book) o.book[uid()] = { w: w.key, mo: m, date: b.date, h: b.h }; delete w.book; } }
+  for (const l of Object.values(o.log)) if (Array.isArray(l.book)) {
+    const k = (l.wip && l.wip.key) || uid(); for (const b of l.book) o.book[uid()] = { w: k, mo: l.mo, date: b.date, h: b.h };
+    l.wkey = k; if (l.wip) { l.wip.key = k; delete l.wip.book; } delete l.book;
+  }
+  return o;
+}
+const realKeys = o => Object.keys(o).filter(k => k !== 't');
+const logs = () => Object.values(S.log);
+function save() { stamp(); localStorage.setItem(KEY, JSON.stringify(S)); SYNC.changed(); }
+
+/* ---------- sharing: one JSON file in a OneDrive / Teams folder ----------
+   Every record (plan change, WIP job, booking, completed job, week) carries the
+   time it last changed. Each PC merges record by record – newest wins – so two
+   people working at once don't overwrite each other. Deletions leave a marker. */
+const COLL = ['ov', 'wip', 'book', 'log', 'weeks', 'manual'], META = ['jobs', 'weekNo', 'weekStart', 'fileName', 'importedAt'];
+let BASE = null;
+const snapBase = () => { BASE = structuredClone(S); };
+const metaJ = s => JSON.stringify(META.map(k => s[k]));
+const noT = r => { const { t, ...x } = r || {}; return JSON.stringify(x); };
+const canon = o => JSON.stringify(o, (k, v) => v && typeof v === 'object' && !Array.isArray(v) ? Object.keys(v).sort().reduce((r, x) => (r[x] = v[x], r), {}) : v);
+function stamp() {
+  const now = Date.now(), b = BASE;
+  if (!b) return snapBase();
+  for (const c of COLL) {
+    for (const k in S[c]) { const old = b[c] && b[c][k]; if (!old || noT(old) !== noT(S[c][k])) S[c][k].t = now; }
+    for (const k in b[c] || {}) if (!(k in S[c])) S.dead[c + ':' + k] = now;
+  }
+  if (metaJ(S) !== metaJ(b)) S.metaT = now;
+  if (JSON.stringify(S.set) !== JSON.stringify(b.set)) S.setT = now;
+  snapBase();
+}
+function merge(a, b) {
+  const o = structuredClone(DEF);
+  const mt = (a.metaT || 0) >= (b.metaT || 0) ? a : b; for (const k of META) o[k] = structuredClone(mt[k]); o.metaT = mt.metaT || 0;
+  const st = (a.setT || 0) >= (b.setT || 0) ? a : b; o.set = structuredClone(st.set); o.setT = st.setT || 0;
+  const cut = Date.now() - 120 * 864e5;
+  for (const d of [a.dead || {}, b.dead || {}]) for (const k in d) if (d[k] > cut) o.dead[k] = Math.max(o.dead[k] || 0, d[k]);
+  for (const c of COLL) {
+    const A = a[c] || {}, B = b[c] || {}, out = {};
+    for (const k of new Set([...Object.keys(A), ...Object.keys(B)])) {
+      const x = A[k], y = B[k], r = !x ? y : !y ? x : ((y.t || 0) > (x.t || 0) ? y : x), dt = o.dead[c + ':' + k];
+      if (dt && dt >= (r.t || 0)) continue;
+      out[k] = structuredClone(r);
+    }
+    o[c] = out;
+  }
+  return o;
+}
+const FS_OK = 'showOpenFilePicker' in window;
+// Web edition (iPad, phone, any browser): cloud.js sets FWP_CLOUD and the team's data lives in Supabase instead of a shared file.
+const CLOUD = window.FWP_CLOUD || null;
+const SYNC = {
+  fh: null, state: 'off', lastMod: 0, lastSync: null, busy: false, again: false, timer: null, err: '',
+  changed() { if (this.fh && this.state === 'on') { clearTimeout(this.timer); this.timer = setTimeout(() => this.run(), 300); } },
+  async run() {
+    if (!this.fh || this.state !== 'on') return;
+    if (this.busy) { this.again = true; return; }
+    this.busy = true;
+    try {
+      const txt = await (await this.fh.getFile()).text();
+      let remote = null;
+      if (txt.trim()) { try { remote = upgrade(JSON.parse(txt)); } catch (e) { throw new Error('The shared file is damaged or is not a planner file.'); } }
+      const before = JSON.stringify(S);
+      if (remote) { S = merge(remote, S); snapBase(); localStorage.setItem(KEY, JSON.stringify(S)); }
+      if (!remote || canon(remote) !== canon(S)) { const w = await this.fh.createWritable(); await w.write(JSON.stringify(S)); await w.close(); }
+      this.lastMod = (await this.fh.getFile()).lastModified; this.lastSync = new Date(); this.err = ''; this.tries = 0;
+      if (JSON.stringify(S) !== before) softRender(); else badge();
+    } catch (e) {
+      // another device saved in between: read its copy, merge again and retry
+      if (e.name === 'SyncConflict' && (this.tries = (this.tries || 0) + 1) < 6) { this.again = true; return; }
+      console.error(e); this.err = e.message || String(e);
+      if (e.name === 'NotAllowedError' || e.name === 'SecurityError' || e.name === 'SignedOut') this.state = 'need';
+      badge();
+    } finally { this.busy = false; if (this.again) { this.again = false; this.run(); } }
+  },
+  async poll() {
+    if (!this.fh || this.state !== 'on' || this.busy) return;
+    try { const f = await this.fh.getFile(); if (f.lastModified !== this.lastMod) this.run(); else if (this.err) { this.err = ''; badge(); } }
+    catch (e) { this.err = 'Can\'t reach the shared file (' + e.message + ')'; badge(); }
+  }
+};
+setInterval(() => SYNC.poll(), 5000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) SYNC.poll(); });
+function idb(op, val, key = 'file') {
+  return new Promise((ok, no) => {
+    const r = indexedDB.open('aletek-fab-week-planner', 1);
+    r.onupgradeneeded = () => r.result.createObjectStore('h');
+    r.onerror = () => no(r.error);
+    r.onsuccess = () => { const st = r.result.transaction('h', op === 'get' ? 'readonly' : 'readwrite').objectStore('h'); const q = op === 'get' ? st.get(key) : op === 'del' ? st.delete(key) : st.put(val, key); q.onsuccess = () => ok(q.result); q.onerror = () => no(q.error); };
+  });
+}
+async function attach(fh, mode) {
+  if (mode !== 'create' && await fh.requestPermission({ mode: 'readwrite' }) !== 'granted') return toast('The planner needs permission to save to that file');
+  if (mode === 'create') { const w = await fh.createWritable(); await w.write(JSON.stringify(S)); await w.close(); }
+  if (mode === 'replace') {
+    const txt = await (await fh.getFile()).text(); let s;
+    try { s = JSON.parse(txt); if (!Array.isArray(s.jobs)) throw 0; } catch (e) { return openDlg('Not a planner file', '<p>That file isn\'t a Fab Week Planner shared file.</p>', '<button class="btn" data-act="close">OK</button>'); }
+    S = upgrade(s); snapBase(); localStorage.setItem(KEY, JSON.stringify(S));
+  }
+  SYNC.fh = fh; SYNC.state = 'on'; SYNC.err = ''; await idb('put', fh);
+  await SYNC.run(); render(); toast('Connected to the shared file');
+}
+async function resumeShare() {
+  if (CLOUD) {
+    if (!CLOUD.signedIn()) { SYNC.fh = null; SYNC.state = 'off'; badge(); return signInDlg(); }
+    SYNC.fh = CLOUD.handle; SYNC.state = 'on'; badge(); return SYNC.run();
+  }
+  if (!FS_OK) return;
+  try {
+    const fh = await idb('get'); if (!fh) return;
+    SYNC.fh = fh;
+    SYNC.state = await fh.queryPermission({ mode: 'readwrite' }) === 'granted' ? 'on' : 'need';
+    badge(); if (SYNC.state === 'on') SYNC.run();
+  } catch (e) { console.error(e); }
+}
+let pendingRender = false;
+function softRender() {
+  const a = document.activeElement;
+  if (a && a.closest && a.closest('#app') && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) { pendingRender = true; badge(); return; }
+  render();
+}
+document.addEventListener('focusout', () => { if (pendingRender) { pendingRender = false; setTimeout(render, 0); } });
+function badge() {
+  const el = $('#sync'); if (!el) return;
+  const t = SYNC.lastSync ? SYNC.lastSync.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' }) : '';
+  if (CLOUD) return el.innerHTML = !SYNC.fh || SYNC.state === 'need' ? '<button class="btn sm pri" data-act="signIn">Sign in to sync</button>'
+    : SYNC.err ? `<button class="btn sm" data-act="shareMenu" style="background:${CLOUD.offline ? '#a35a00' : 'var(--bad)'};border-color:transparent;color:#fff" title="${esc(SYNC.err)}">${CLOUD.offline ? 'Offline · saved on this device' : 'Sync problem – details'}</button>`
+    : `<span class="sub" style="color:#cfe3ff" title="Signed in as ${esc(CLOUD.email())}">Team sync${t ? ' · ' + t : ''}</span>`;
+  el.innerHTML = !SYNC.fh ? `<button class="btn sm" data-act="shareMenu" title="Only on this PC. Click to share with the team.">This PC only · Share…</button>`
+    : SYNC.state === 'need' ? `<button class="btn sm pri" data-act="reconnect">Reconnect to shared file (${esc(SYNC.fh.name)})</button>`
+    : SYNC.err ? `<button class="btn sm" data-act="shareMenu" style="background:var(--bad);border-color:var(--bad)" title="${esc(SYNC.err)}">Shared file problem – details</button>`
+    : `<span class="sub" style="color:#cfe3ff" title="${esc(SYNC.fh.name)}">Shared · ${esc(SYNC.fh.name)}${t ? ' · synced ' + t : ''}</span>`;
+}
+
+/* ---------- helpers ---------- */
+const $ = s => document.querySelector(s);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const norm = s => String(s == null ? '' : s).trim().toLowerCase().replace(/\s+/g, ' ');
+const fh = h => { const v = Math.round((+h || 0) * 10) / 10; return (v % 1 ? v.toFixed(1) : String(v)); };
+const sum = (a, f) => a.reduce((s, x) => s + (+f(x) || 0), 0);
+const MON = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];
+const isoOf = d => d.toISOString().slice(0, 10);
+const dOf = iso => new Date(iso + 'T00:00:00Z');
+const addDays = (iso, n) => { const d = dOf(iso); d.setUTCDate(d.getUTCDate() + n); return isoOf(d); };
+const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
+const fd = iso => { if (!iso) return ''; const d = dOf(iso); return d.getUTCDate() + ' ' + MON[d.getUTCMonth()][0].toUpperCase() + MON[d.getUTCMonth()].slice(1); };
+const fdw = iso => iso ? ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'][dOf(iso).getUTCDay()] + ' ' + fd(iso) : '';
+function toISO(v) {
+  if (v == null || v === '') return '';
+  if (typeof v === 'number' && v > 20000 && v < 80000) return isoOf(new Date(Date.UTC(1899, 11, 30) + Math.round(v) * 864e5));
+  const s = String(v).trim();
+  if (/^\d+(\.\d+)?$/.test(s)) return toISO(+s);
+  let m = s.match(/^(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{2,4})/);
+  if (m) { const y = +m[3] < 100 ? 2000 + +m[3] : +m[3]; return isoOf(new Date(Date.UTC(y, +m[2] - 1, +m[1]))); }
+  m = s.match(/^(\d{4})-(\d{2})-(\d{2})/);
+  if (m) return `${m[1]}-${m[2]}-${m[3]}`;
+  return '';
+}
+function mondayOf(iso) { const d = dOf(iso); return addDays(iso, -((d.getUTCDay() + 6) % 7)); }
+function isoWeek(iso) { const d = dOf(iso); const t = new Date(d); t.setUTCDate(d.getUTCDate() + 3 - (d.getUTCDay() + 6) % 7); const y = new Date(Date.UTC(t.getUTCFullYear(), 0, 4)); return 1 + Math.round(((t - y) / 864e5 - 3 + (y.getUTCDay() + 6) % 7) / 7); }
+const wkLabel = ws => `Wk ${S.weeks[ws] && S.weeks[ws].weekNo || isoWeek(ws)} · ${fd(ws)}`;
+function toast(msg) { const t = $('#toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('show'), 2600); }
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+
+/* ---------- .xlsx reader (no internet needed) ---------- */
+async function unzip(buf) {
+  const dv = new DataView(buf), u8 = new Uint8Array(buf), td = new TextDecoder();
+  let e = -1;
+  for (let i = u8.length - 22; i >= Math.max(0, u8.length - 65558); i--) if (dv.getUint32(i, true) === 0x06054b50) { e = i; break; }
+  if (e < 0) throw new Error('That file is not an Excel .xlsx workbook.');
+  const n = dv.getUint16(e + 10, true); let p = dv.getUint32(e + 16, true); const files = {};
+  for (let k = 0; k < n; k++) {
+    if (dv.getUint32(p, true) !== 0x02014b50) break;
+    const meth = dv.getUint16(p + 10, true), csz = dv.getUint32(p + 20, true), nl = dv.getUint16(p + 28, true), xl = dv.getUint16(p + 30, true), cl = dv.getUint16(p + 32, true), lo = dv.getUint32(p + 42, true);
+    files[td.decode(u8.subarray(p + 46, p + 46 + nl))] = { meth, csz, lo };
+    p += 46 + nl + xl + cl;
+  }
+  return {
+    names: Object.keys(files),
+    async read(name) {
+      const f = files[name]; if (!f) return null;
+      const nl = dv.getUint16(f.lo + 26, true), xl = dv.getUint16(f.lo + 28, true), st = f.lo + 30 + nl + xl;
+      const data = u8.subarray(st, st + f.csz);
+      if (f.meth === 0) return td.decode(data);
+      const out = await new Response(new Blob([data]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer();
+      return td.decode(out);
+    }
+  };
+}
+function colIdx(ref) { let c = 0; for (const ch of ref) { const v = ch.charCodeAt(0); if (v < 65 || v > 90) break; c = c * 26 + v - 64; } return c - 1; }
+async function readXlsx(buf) {
+  const z = await unzip(buf), dp = new DOMParser(), tags = (el, t) => el.getElementsByTagNameNS('*', t);
+  const ss = [], sx = await z.read('xl/sharedStrings.xml');
+  if (sx) for (const si of tags(dp.parseFromString(sx, 'application/xml'), 'si')) {
+    let s = ''; for (const t of tags(si, 't')) if (t.parentNode.localName !== 'rPh') s += t.textContent; ss.push(s);
+  }
+  const names = z.names.filter(n => /^xl\/worksheets\/sheet\d+\.xml$/.test(n)).sort((a, b) => a.match(/(\d+)\.xml/)[1] - b.match(/(\d+)\.xml/)[1]);
+  const grids = [];
+  for (const n of names) {
+    const doc = dp.parseFromString(await z.read(n), 'application/xml'), grid = [];
+    for (const r of tags(doc, 'row')) {
+      const row = grid[+r.getAttribute('r') - 1] = [];
+      for (const c of tags(r, 'c')) {
+        const ci = colIdx(c.getAttribute('r') || ''), t = c.getAttribute('t'), vEl = tags(c, 'v')[0], v = vEl ? vEl.textContent : null;
+        let val = '';
+        if (t === 's') val = v == null ? '' : ss[+v]; else if (t === 'inlineStr') val = [...tags(c, 't')].map(x => x.textContent).join('');
+        else if (t === 'b') val = v === '1'; else if (t === 'str') val = v || ''; else if (t === 'e') val = ''; else if (v != null && v !== '') val = +v;
+        if (ci >= 0) row[ci] = val;
+      }
+    }
+    for (let i = 0; i < grid.length; i++) if (!grid[i]) grid[i] = [];
+    grids.push(grid);
+  }
+  return grids;
+}
+function textGrid(text) {
+  text = String(text || '').replace(/\r/g, '');
+  const lines = text.split('\n').filter(l => l.trim());
+  if (lines.some(l => l.includes('\t'))) return lines.map(l => l.split('\t'));
+  const out = []; let row = [], f = '', q = false;
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i];
+    if (q) { if (c === '"') { if (text[i + 1] === '"') { f += '"'; i++; } else q = false; } else f += c; }
+    else if (c === '"') q = true; else if (c === ',') { row.push(f); f = ''; } else if (c === '\n') { row.push(f); out.push(row); row = []; f = ''; } else f += c;
+  }
+  if (f || row.length) { row.push(f); out.push(row); }
+  return out;
+}
+
+/* ---------- read the supply chain layout ---------- */
+const COLS = { n: ['#'], type: ['type'], so: ['sales order'], cust: ['customer / stock group', 'customer'], mo: ['mo number', 'manufacture order number', 'mo'], part: ['part'], desc: ['part description', 'description'], qty: ['qty', 'quantity'], hrs: ['hours', 'hrs'], mb: ['manufacture before'], disp: ['dispatch'], late: ['days late'], status: ['status'] };
+function parseExport(grids) {
+  for (const g of grids) {
+    const hi = g.findIndex((r, i) => i < 40 && r.some(c => ['mo number', 'manufacture order number'].includes(norm(c))));
+    if (hi < 0) continue;
+    const hr = g[hi].map(norm), map = {};
+    for (const k in COLS) { const ix = hr.findIndex(h => COLS[k].includes(h)); if (ix >= 0) map[k] = ix; }
+    const jobs = [], seen = new Set();
+    for (const r of g.slice(hi + 1)) {
+      const v = k => map[k] == null || r[map[k]] == null ? '' : r[map[k]];
+      const mo = String(v('mo')).trim();
+      if (!mo || seen.has(mo)) continue; seen.add(mo);
+      jobs.push({ n: v('n') === '' ? '' : +v('n') || String(v('n')), type: String(v('type')).trim(), so: String(v('so')).trim(), cust: String(v('cust')).trim(), mo, part: String(v('part')).trim(), desc: String(v('desc')).trim(), qty: v('qty') === '' ? '' : +v('qty'), hrs: +v('hrs') || 0, mb: toISO(v('mb')), disp: String(v('disp')).trim(), late: v('late') === '' ? '' : +v('late'), status: String(v('status')).trim() || 'Queued' });
+    }
+    const info = { weekNo: '', weekStart: '', hours: null, custShare: null };
+    for (let ri = 0; ri < hi; ri++) for (let ci = 0; ci < (g[ri] || []).length; ci++) {
+      const s = String(g[ri][ci] == null ? '' : g[ri][ci]), below = g[ri + 1] && g[ri + 1][ci];
+      let m = s.match(/week\s*(\d{1,2})\b/i); if (m && !info.weekNo) info.weekNo = +m[1];
+      m = s.match(/commencing\s+\w+\s+(\d{1,2})\s+([a-z]{3})[a-z]*.*?(\d{4})/i);
+      if (m && !info.weekStart) { const mi = MON.indexOf(m[2].toLowerCase()); if (mi >= 0) info.weekStart = isoOf(new Date(Date.UTC(+m[3], mi, +m[1]))); }
+      if (/^hours\b/i.test(s) && typeof below === 'number') info.hours = below;
+      if (/^customer share in use/i.test(s) && typeof below === 'number') info.custShare = below;
+    }
+    return { jobs, info };
+  }
+  throw new Error('Could not find a header row with "MO Number" in that file.');
+}
+
+/* ---------- job state ---------- */
+const lastLog = mo => { let l = null; for (const x of logs()) if (x.mo === mo && (!l || x.date >= l.date)) l = x; return l; };
+const bookingsOf = w => w ? Object.values(S.book).filter(b => b.w === w.key).sort((a, b) => a.date.localeCompare(b.date)) : [];
+const booked = w => sum(bookingsOf(w), b => b.h);
+function planH(j) { const o = S.ov[j.mo]; return o && o.hrs != null && o.hrs !== '' ? +o.hrs : (+j.hrs || 0); }
+function remainH(j) { const w = S.wip[j.mo]; if (!w) return planH(j); return w.remain != null && w.remain !== '' ? +w.remain : Math.max(0, planH(j) - booked(w)); }
+// planning order: expedite, then status (Settings > Planning order), then earliest Mfr-before, then supply chain #
+const planKey = x => [x.o && x.o.exp ? 0 : 1, rankStatus(x.j.status), x.j.mb || '9999-12-31', typeof x.j.n === 'number' ? x.j.n : 1e9];
+function byPlan(a, b) { const A = planKey(a), B = planKey(b); for (let i = 0; i < A.length; i++) { if (A[i] < B[i]) return -1; if (A[i] > B[i]) return 1; } return 0; }
+function rankStatus(s) { const i = S.set.order.findIndex(x => norm(x) === norm(s)); return i < 0 ? S.set.order.length : i; }
+function allJobs() {
+  const inFile = new Set(S.jobs.map(j => j.mo));
+  const man = Object.values(S.manual).filter(j => !inFile.has(j.mo));
+  for (const j of man) inFile.add(j.mo);
+  return S.jobs.concat(man, Object.values(S.wip).filter(w => !inFile.has(w.j.mo)).map(w => ({ ...w.j, gone: true })));
+}
+
+/* ---------- the planner ---------- */
+function compute() {
+  const ws = S.weekStart, we = ws ? addDays(ws, 4) : '';
+  const R = { ws, we, plan: [], nofit: [], held: [], off: [], prior: [], wip: [], wipDone: [], all: [] };
+  const excl = new Set(S.set.excl.map(norm)), live = [];
+  for (const j of allJobs()) {
+    const o = S.ov[j.mo] || {}, w = S.wip[j.mo], l = lastLog(j.mo);
+    const x = { j, o, w, l, h: remainH(j), where: '' };
+    x.done = !!(l && l.weekStart === S.weekStart);
+    if (x.done) x.h = planH(j) || l.actualH;   // a job completed this week keeps its place in the plan
+    R.all.push(x);
+    if (l && !x.done) { x.where = 'prior'; R.prior.push(x); }
+    // jobs in progress are tracked on WIP, never in the week's plan
+    else if (w) { x.where = 'wip'; R.wip.push(x); }
+    else if (x.done && l.wip) { x.where = 'wip'; R.wipDone.push(x); }
+    else if (o.hold) { x.where = 'hold'; R.held.push(x); }
+    else if (!o.must && excl.has(norm(j.status))) { x.where = 'off'; R.off.push(x); }
+    else live.push(x);
+  }
+  // capacity: the week's hours, less the hours still to do on WIP jobs
+  R.cap = +S.set.weekCap || 0;
+  R.reserve = sum(R.wip, x => x.h);
+  R.avail = Math.max(0, R.cap - R.reserve);
+  // order: expedite, status, manufacture-before, supply chain #
+  live.sort(byPlan);
+  R.wip.sort(byPlan); R.wipDone.sort(byPlan);   // WIP follows the same planning order
+  let used = 0;
+  for (const x of live) if (x.done || x.o.must) { x.inPlan = true; used += x.h; }
+  for (const x of live) {
+    if (x.inPlan) continue;
+    if (used + x.h <= R.avail + 1e-9) { x.inPlan = true; used += x.h; }
+    else { x.where = 'nofit'; R.nofit.push(x); }
+  }
+  let cum = 0;
+  R.plan = live.filter(x => x.inPlan);
+  R.plan.forEach((x, i) => {
+    x.where = 'plan'; x.seq = i + 1; cum += x.h; x.cum = cum;
+    x.overdue = !x.done && !!x.j.mb && !!ws && x.j.mb < ws;
+    x.dueWk = !x.done && !!x.j.mb && !!ws && x.j.mb >= ws && x.j.mb <= we;
+  });
+  R.used = used;
+  R.free = R.cap - R.reserve - used;
+  R.cust = sum(R.plan.filter(x => norm(x.j.type) === 'customer'), x => x.h);
+  R.zero = live.filter(x => x.h <= 0 && !x.done).length;
+  R.lateCount = R.plan.filter(x => x.overdue).length;
+  const wkLog = logs().filter(l => l.weekStart === S.weekStart);
+  R.doneN = wkLog.length; R.doneH = sum(wkLog, l => l.actualH);
+  R.wipN = R.wip.length;
+  R.bookedWk = sum(Object.values(S.book).filter(b => mondayOf(b.date) === S.weekStart), b => b.h);
+  return R;
+}
+/* ---------- render ---------- */
+function render() {
+  badge();
+  const nW = Object.keys(S.wip).length;
+  $('#tabs').innerHTML = [['board', 'Week board'], ['wip', `WIP<span class="cnt">${nW}</span>`], ['log', `Completed &amp; hours<span class="cnt">${logs().length}</span>`], ['jobs', 'All jobs'], ['settings', 'Settings']]
+    .map(([k, l]) => `<button data-tab="${k}" class="${TAB === k ? 'on' : ''}">${l}</button>`).join('');
+  $('#wk').textContent = S.jobs.length ? `Week ${S.weekNo || (S.weekStart ? isoWeek(S.weekStart) : '?')}${S.weekStart ? ' · w/c ' + fdw(S.weekStart) : ''} · ${S.jobs.length} jobs from ${S.fileName}` : '';
+  const app = $('#app');
+  if (TAB === 'settings') return app.innerHTML = settingsHTML();
+  if (TAB === 'log') return app.innerHTML = logHTML();
+  if (!S.jobs.length && !nW) return app.innerHTML = `<div class="empty">${!CLOUD && !SYNC.fh && FS_OK ? `<div class="panel" style="max-width:620px;margin:0 auto 24px;text-align:left">
+      <h2>Joining the team's schedule?</h2><p class="sub">If someone has already set the planner up, connect to the team's data file (<b>Fab Week Planner data.json</b>, usually in the <b>Data</b> folder next to this app).</p>
+      <div class="row"><button class="btn pri" data-act="shareOpen">Open the team's data file…</button><button class="btn" data-act="shareCreate">Set up a new shared data file…</button></div>
+      <div class="form" style="margin-top:10px"><label>Your name</label><input data-me value="${esc(me())}" placeholder="e.g. Sam" style="width:200px"></div></div>` : ''}
+    <h2>Load this week's supply chain file</h2>
+    <p class="sub">The planner reads the weekly "Fab schedule" export (.xlsx) and builds the week's plan against the weekly hours, after WIP.</p>
+    <div class="drop">Drop the .xlsx here<br><br><button class="btn pri" data-act="import">Choose file…</button> <button class="btn" data-act="paste">Paste from Excel…</button></div></div>`;
+  const R = compute();
+  app.innerHTML = statsHTML(R) + (TAB === 'board' ? boardHTML(R) : TAB === 'wip' ? wipHTML(R) : jobsHTML(R));
+}
+function statsHTML(R) {
+  const nfH = sum(R.nofit, x => x.h), cs = R.used ? Math.round(R.cust / R.used * 100) : 0, tgt = S.set.custShare != null ? Math.round(S.set.custShare * 100) : null;
+  const pc = v => R.cap ? Math.min(100, Math.max(0, v / R.cap * 100)) : 0, over = R.free < -1e-9;
+  const tgtTxt = tgt != null ? ` (target ${tgt}/${100 - tgt})` : '';
+  return `<div class="panel" style="padding:10px 14px"><div class="row"><b>Week ${esc(S.weekNo)}</b><span class="sub">${fdw(R.ws)} – ${fdw(R.we)}</span><span class="sp"></span>
+     <span class="key sub"><i style="background:var(--wip)"></i>WIP reserved ${fh(R.reserve)} h<i style="background:var(--ok)"></i>New work planned ${fh(R.used)} h<i style="background:#d3d9df"></i>${over ? '<b style="color:var(--bad)">Over by ' + fh(-R.free) + ' h</b>' : 'Free ' + fh(R.free) + ' h'} · capacity ${fh(R.cap)} h</span></div>
+    <div class="cbar"><i style="width:${pc(R.reserve)}%;background:var(--wip)"></i><i style="width:${pc(R.used)}%;background:${over ? 'var(--bad)' : 'var(--ok)'}"></i></div></div>
+   <div class="stats">
+   <div class="stat"><div class="v">${R.plan.length} · ${fh(R.used)} h</div><div class="l">Jobs in this week's plan</div></div>
+   <div class="stat"><div class="v">${R.wipN} · ${fh(R.reserve)} h</div><div class="l">WIP jobs · hours still to do (reserved)</div></div>
+   <div class="stat good"><div class="v">${R.doneN} · ${fh(R.doneH)} h</div><div class="l">Completed this week (actual)</div></div>
+   <div class="stat ${R.nofit.length ? 'warn' : ''}"><div class="v">${R.nofit.length}</div><div class="l">Didn't fit (${fh(nfH)} h)</div></div>
+   <div class="stat ${R.lateCount ? 'bad' : ''}"><div class="v">${R.lateCount}</div><div class="l">In plan, already past Mfr-before</div></div>
+   <div class="stat ${R.zero ? 'warn' : ''}"><div class="v">${R.zero}</div><div class="l">Jobs with 0 hours</div></div>
+   <div class="stat"><div class="v">${cs}% / ${100 - cs}%</div><div class="l">Customer / other hours${tgtTxt}</div></div>
+  </div>`;
+}
+function cardHTML(x, opts = {}) {
+  const j = x.j, o = x.o, h = opts.h != null ? opts.h : x.h, tags = [];
+  if (o.exp) tags.push('<span class="tag exp">Expedite</span>');
+  if (x.done) tags.push(`<span class="tag ok">Done ${fdw(x.l.date).slice(0, 3)} · ${fh(x.l.actualH)} h</span>`);
+  else if (x.l) tags.push(`<span class="tag ok">Completed ${wkLabel(x.l.weekStart)}</span>`);
+  if (x.w && !x.done) tags.push(`<span class="tag wip">WIP · ${fh(booked(x.w))} h booked</span>`);
+  if (j.man) tags.push(`<span class="tag man" title="Added by ${esc(j.by || 'hand')}${j.added ? ' on ' + fd(j.added) : ''}">Added by hand</span>`);
+  if (j.gone) tags.push('<span class="tag gone" title="This WIP job is not in the latest supply chain file">Not in file</span>');
+  if (o.must && !x.w) tags.push('<span class="tag pin" title="Kept in the plan by hand">Must do</span>');
+  if (x.w && x.w.src === 'rollover') tags.push(`<span class="tag" title="Unfinished from that week's plan">From wk ${esc(x.w.fromWeek || '')} plan</span>`);
+  if (!x.done && planH(j) <= 0) tags.push('<span class="tag zero">0 h – estimate</span>');
+  if (j.mb) tags.push(`<span class="tag ${!x.done && S.weekStart && j.mb < S.weekStart ? 'late' : ''}">by ${fd(j.mb)}</span>`);
+  if (!j.man) tags.push(`<span class="tag">${esc(j.status)}</span>`);
+  return `<div class="card ${esc(j.type)} ${x.done ? 'done' : ''} ${x.w ? 'wipc' : ''}" draggable="true" data-mo="${esc(j.mo)}" data-act="edit" title="Click for actions · drag to move">
+   <div class="r1"><input type="checkbox" data-done="${esc(j.mo)}" ${x.done ? 'checked' : ''} title="Complete"><b>${esc(j.mo)}</b><span class="sub">${esc(j.type)}</span><span class="hrs">${fh(h)} h</span></div>
+   <div class="r2">${esc(j.part)} · ${esc(j.desc)}${j.qty !== '' && j.qty !== 1 ? ' × ' + esc(j.qty) : ''}</div>
+   <div class="r3">${esc(j.cust)}${j.so ? ' · SO ' + esc(j.so) : ''}</div>
+   <div class="r4">${tags.join('')}</div></div>`;
+}
+function boardHTML(R) {
+  const tags = x => {
+    const t = [];
+    if (x.o.exp) t.push('<span class="tag exp">Expedite</span>');
+    if (x.o.must) t.push('<span class="tag pin" title="Kept in the plan by hand">Must do</span>');
+    if (x.j.man) t.push('<span class="tag man">Added by hand</span>');
+    if (x.done) t.push(`<span class="tag ok">Done ${fd(x.l.date)} · ${fh(x.l.actualH)} h</span>`);
+    if (!x.done && planH(x.j) <= 0) t.push('<span class="tag zero">0 h – estimate</span>');
+    return t.join(' ');
+  };
+  const dateTag = x => x.j.mb ? `<span class="tag ${x.overdue ? 'late' : x.dueWk ? 'zero' : ''}">${fd(x.j.mb)}</span>` : '';
+  const rows = R.plan.map(x => `<tr class="prow ${x.done ? 'done' : ''}" draggable="true" data-mo="${esc(x.j.mo)}" data-act="edit" title="Click for actions · drag to move">
+    <td><input type="checkbox" data-done="${esc(x.j.mo)}" ${x.done ? 'checked' : ''} title="Complete"></td><td class="n">${x.seq}</td>
+    <td><span class="dot ${esc(x.j.type)}"></span><b>${esc(x.j.mo)}</b></td><td>${esc(x.j.type)}</td><td title="${esc(pgJ(x.j))}">${esc(pgShort(pgJ(x.j)))}</td>
+    <td><b>${esc(x.j.part)}</b> ${esc(x.j.desc)}${x.j.qty !== '' && x.j.qty !== 1 ? ' × ' + esc(x.j.qty) : ''}</td><td>${esc(x.j.cust)}${x.j.so ? ' <span class="sub">SO ' + esc(x.j.so) + '</span>' : ''}</td>
+    <td class="n"><b>${fh(x.h)}</b></td><td class="n sub">${fh(x.cum)}</td>
+    <td>${dateTag(x)}</td><td>${esc(x.j.man ? '' : x.j.status)}</td><td>${tags(x)}</td></tr>`).join('');
+  return `<div class="wkboard">
+   <div class="col" data-drop="plan"><h3>This week's plan <span class="sub">${R.plan.length} jobs · ${fh(R.used)} h of ${fh(R.avail)} h available after WIP</span><span class="sp"></span><button class="btn sm" data-act="printWeek">Print</button></h3>
+    <div class="tw" style="max-height:calc(100vh - 330px)"><table class="plan"><thead><tr><th></th><th class="n">#</th><th>MO</th><th>Type</th><th>Product</th><th>Part / description</th><th>Customer / group</th><th class="n">Hrs</th><th class="n">Cum.</th><th>Mfr before</th><th>Status</th><th></th></tr></thead>
+    <tbody>${rows || '<tr><td colspan="12" class="sub">Nothing in the plan.</td></tr>'}</tbody></table></div>
+    <div class="sub" style="margin-top:6px">Order: expedite, then status, then earliest Mfr-before. Red date = already past; amber = due this week. Drag a job onto <b>In progress – WIP</b> to start it, or onto <b>Not in the plan</b> to hold it.</div></div>
+   <div class="col side" data-drop="hold"><h3>Not in the plan</h3><div class="cap">Drop a job here to hold it back</div>
+    <details open data-drop="wip" style="background:#e6fcf5;border-radius:6px;padding:4px 6px"><summary>In progress – WIP (${R.wip.length} · ${fh(R.reserve)} h reserved)</summary><div class="sub" style="margin-bottom:6px">Their remaining hours come off the week first. Book hours and complete them on the WIP tab.</div>${R.wip.map(x => cardHTML(x)).join('') || '<div class="sub">None</div>'}</details>
+    <details open><summary>Didn't fit (${R.nofit.length})</summary>${R.nofit.length ? '<div class="sub" style="margin-bottom:6px">Drag onto the plan to make it a must-do.</div>' : ''}${R.nofit.map(x => cardHTML(x)).join('') || '<div class="sub">Everything fitted.</div>'}</details>
+    <details ${R.held.length ? 'open' : ''}><summary>Held by you (${R.held.length})</summary>${R.held.map(x => cardHTML(x)).join('') || '<div class="sub">None</div>'}</details>
+    <details ${R.prior.length ? 'open' : ''}><summary>Completed in an earlier week (${R.prior.length})</summary><div class="sub" style="margin-bottom:6px">Logged as done but still in the supply chain file.</div>${R.prior.map(x => cardHTML(x)).join('') || '<div class="sub">None</div>'}</details>
+    <details><summary>Not fab work (${R.off.length})</summary><div class="sub" style="margin-bottom:6px">Statuses left off the plan: ${esc(S.set.excl.join(', ') || 'none')}. Drag one onto the plan to include it.</div>${R.off.map(x => cardHTML(x)).join('')}</details>
+   </div></div>`;
+}
+function wipHTML(R) {
+  const byMo = new Map(R.all.map(x => [x.j.mo, x]));
+  const rows = Object.values(S.wip).map(w => byMo.get(w.j.mo) || { j: w.j, o: {}, w, where: '' })
+    .sort(byPlan);
+  const totB = sum(rows, x => booked(x.w)), totR = sum(rows, x => remainH(x.j));
+  return `<div class="row" style="margin-bottom:8px"><h2 style="margin:0">Jobs in progress</h2><span class="sp"></span>
+    <span class="sub">Jobs that come in from supply chain as ${esc(S.set.wipSt.join(' / '))} go straight here, not onto the weekly plan. So do jobs you <b>Start</b>. They stay here across weeks until completed.</span></div>
+   <div class="tw"><table><thead><tr><th>MO</th><th>Type</th><th>Part</th><th>Description</th><th>Customer / group</th><th>Started</th><th>Status</th><th class="n">Planned h</th><th class="n">Booked h</th><th class="n">Remaining h</th><th>Mfr before</th><th class="n">Booked this wk</th><th>Book hours</th><th></th></tr></thead><tbody>
+   ${rows.map(x => { const j = x.j, w = x.w, ph = planH(j), b = booked(w); return `<tr>
+     <td><b>${esc(j.mo)}</b>${j.gone ? ' <span class="tag gone">Not in file</span>' : ''}</td><td>${esc(j.type)}</td><td>${esc(j.part)}</td><td>${esc(j.desc)}</td><td>${esc(j.cust)}</td>
+     <td>${w.started ? fd(w.started) : '–'}${w.src === 'file' ? ' <span class="sub">(file)</span>' : w.src === 'rollover' ? ` <span class="sub">(wk ${esc(w.fromWeek || '')} plan)</span>` : ''}</td><td>${esc(j.status)}</td>
+     <td class="n">${fh(ph)}</td><td class="n">${fh(b)}${b > ph && ph > 0 ? ' <span class="tag late">over</span>' : ''}</td>
+     <td class="n"><input type="number" min="0" step="0.25" data-wf="remain" data-mo="${esc(j.mo)}" value="${w.remain != null ? w.remain : ''}" placeholder="${fh(Math.max(0, ph - b))}" title="Leave blank: planned minus booked"></td>
+     <td>${fd(j.mb)}</td><td class="n">${fh(sum(bookingsOf(w).filter(b => mondayOf(b.date) === S.weekStart), b => b.h))}</td>
+     <td><span class="row" style="flex-wrap:nowrap"><input type="number" min="0" step="0.25" id="bk-${esc(j.mo)}" placeholder="h" style="width:58px"><button class="btn sm" data-act="bookRow" data-mo="${esc(j.mo)}">Add</button></span></td>
+     <td><span class="row" style="flex-wrap:nowrap"><button class="btn sm go" data-act="complete" data-mo="${esc(j.mo)}">Complete…</button><button class="btn sm" data-act="edit" data-mo="${esc(j.mo)}">More</button></span></td></tr>`; }).join('') || '<tr><td colspan="14" class="sub">No jobs in progress.</td></tr>'}
+   ${rows.length ? `<tr class="tot"><td colspan="8">${rows.length} jobs</td><td class="n">${fh(totB)}</td><td class="n">${fh(totR)}</td><td colspan="4"></td></tr>` : ''}
+   </tbody></table></div>`;
+}
+function jobsHTML(R) {
+  const order = new Map(); let k = 0;
+  for (const x of [...R.wip, ...R.plan, ...R.nofit, ...R.held, ...R.prior, ...R.off]) if (!order.has(x.j.mo)) order.set(x.j.mo, k++);
+  let rows = R.all.slice();
+  const t = norm(Q.text);
+  if (t) rows = rows.filter(x => norm([x.j.mo, x.j.part, x.j.desc, x.j.cust, x.j.so, x.j.status, x.j.type].join(' ')).includes(t));
+  const W = {
+    planned: x => x.where === 'plan', zero: x => planH(x.j) <= 0, late: x => !!x.overdue,
+    wip: x => !!x.w, done: x => x.done
+  };
+  if (Q.where) rows = rows.filter(W[Q.where] || (x => x.where === Q.where));
+  const sk = { plan: x => order.get(x.j.mo), n: x => x.j.n, mo: x => x.j.mo, type: x => x.j.type, cust: x => x.j.cust, part: x => x.j.part, hrs: x => x.h, mb: x => x.j.mb || '9999', status: x => rankStatus(x.j.status), where: x => x.where };
+  const f = sk[Q.sort] || sk.plan;
+  rows.sort((a, b) => { const A = f(a), B = f(b); return (A < B ? -1 : A > B ? 1 : 0) * Q.dir; });
+  const th = (k, l) => `<th data-sort="${k}">${l}${Q.sort === k ? (Q.dir > 0 ? ' ▲' : ' ▼') : ''}</th>`;
+  const lab = { plan: 'in plan', nofit: "didn't fit", off: 'not fab', prior: 'done earlier' };
+  const daySel = x => { if (x.w) return '<span class="tag wip">WIP</span>'; if (x.where === 'wip') return '<span class="tag ok">Done (WIP)</span>'; const v = x.o.hold ? 'hold' : x.o.must ? 'must' : ''; return `<select data-f="plan" data-mo="${esc(x.j.mo)}"><option value="">Auto${!x.o.hold && !x.o.must && x.where ? ' (' + (lab[x.where] || x.where) + ')' : ''}</option><option value="must" ${v === 'must' ? 'selected' : ''}>Must do this week</option><option value="hold" ${v === 'hold' ? 'selected' : ''}>Not this week</option></select>`; };
+  return `<div class="row" style="margin-bottom:8px"><input id="q" placeholder="Search MO, part, customer…" value="${esc(Q.text)}" style="width:260px">
+    <select id="qw"><option value="">All jobs</option>${[['planned', 'Planned this week'], ['wip', 'In progress (WIP)'], ['done', 'Completed this week'], ['nofit', "Didn't fit"], ['hold', 'Held'], ['off', 'Not fab work'], ['zero', '0 hours'], ['late', 'Planned late']].map(([v, l]) => `<option value="${v}" ${Q.where === v ? 'selected' : ''}>${l}</option>`).join('')}</select>
+    <span class="sub">${rows.length} shown · "Hours" is the planned job hours (blank = from the file)</span><span class="sp"></span><button class="btn sm" data-act="csv">Export plan CSV</button></div>
+   <div class="tw"><table><thead><tr><th>Done</th>${th('n', '#')}${th('type', 'Type')}<th>SO</th>${th('cust', 'Customer / group')}${th('mo', 'MO')}${th('part', 'Part')}<th>Description</th><th>Qty</th>${th('hrs', 'Hours')}${th('mb', 'Mfr before')}${th('status', 'Status')}<th>WIP</th>${th('where', 'This week')}<th>Exp.</th><th>Note</th></tr></thead><tbody>
+   ${rows.map(x => `<tr class="${x.done ? 'done' : ''}"><td><input type="checkbox" data-done="${esc(x.j.mo)}" ${x.done ? 'checked' : ''}></td><td>${esc(x.j.n)}</td><td>${esc(x.j.type)}</td><td>${esc(x.j.so)}</td><td>${esc(x.j.cust)}</td><td><b>${esc(x.j.mo)}</b></td><td>${esc(x.j.part)}</td><td>${esc(x.j.desc)}</td><td>${esc(x.j.qty)}</td>
+    <td><input type="number" min="0" step="0.25" data-f="hrs" data-mo="${esc(x.j.mo)}" value="${x.o.hrs != null && x.o.hrs !== '' ? x.o.hrs : ''}" placeholder="${fh(x.j.hrs)}" ${planH(x.j) <= 0 ? 'style="background:#fff3bf"' : ''}></td>
+    <td>${fd(x.j.mb)}</td><td>${esc(x.j.status)}</td><td>${x.w ? `<span class="tag wip">${fh(booked(x.w))} h</span>` : `<button class="btn sm" data-act="start" data-mo="${esc(x.j.mo)}">Start</button>`}</td><td>${daySel(x)}</td><td><input type="checkbox" data-f="exp" data-mo="${esc(x.j.mo)}" ${x.o.exp ? 'checked' : ''}></td><td><input data-f="note" data-mo="${esc(x.j.mo)}" value="${esc(x.o.note || '')}" style="width:140px"></td></tr>`).join('')}
+   </tbody></table></div>`;
+}
+
+/* ---------- completed log & hours by week ---------- */
+function weekRows() {
+  const keys = new Set([...logs().map(l => l.weekStart), ...Object.keys(S.weeks)]);
+  const books = Object.values(S.book);
+  for (const b of books) keys.add(mondayOf(b.date));
+  return [...keys].filter(Boolean).sort().reverse().map(ws => {
+    const L = logs().filter(l => l.weekStart === ws);
+    const pl = sum(L, l => l.plannedH), ac = sum(L, l => l.actualH);
+    return {
+      ws, n: L.length, pl, ac, eff: ac ? pl / ac : null,
+      cust: sum(L.filter(l => norm(l.type) === 'customer'), l => l.actualH), stock: sum(L.filter(l => norm(l.type) !== 'customer'), l => l.actualH),
+      onTime: L.filter(l => l.mb).length ? L.filter(l => l.mb && l.onTime).length / L.filter(l => l.mb).length : null,
+      booked: sum(books.filter(b => mondayOf(b.date) === ws), b => b.h),
+      cap: S.weeks[ws] ? S.weeks[ws].cap : null,
+      pg: L.reduce((m, l) => { const g = pgL(l); m[g] = m[g] || { n: 0, h: 0 }; m[g].n++; m[g].h += +l.actualH || 0; return m; }, {})
+    };
+  });
+}
+function logHTML() {
+  const W = weekRows(), pct = v => v == null ? '–' : Math.round(v * 100) + '%';
+  const shown = W.slice(0, 12).reverse(), mx = Math.max(1, ...shown.map(r => Math.max(r.pl, r.ac, r.cap || 0)));
+  const chart = shown.length ? `<div class="chart">${shown.map(r => `<div class="wkc" title="${wkLabel(r.ws)}: planned ${fh(r.pl)} h, actual ${fh(r.ac)} h"><div class="bars"><i style="height:${r.pl / mx * 120}px;background:#a5b4c3"></i><i style="height:${r.ac / mx * 120}px;background:var(--wip)"></i></div><div class="lb">Wk ${S.weeks[r.ws] && S.weeks[r.ws].weekNo || isoWeek(r.ws)}</div></div>`).join('')}</div>
+    <div class="sub key"><i style="background:#a5b4c3"></i>Planned hrs of completed jobs<i style="background:var(--wip)"></i>Actual hrs of completed jobs</div>` : '';
+  const LS = LW ? logs().filter(l => l.weekStart === LW) : logs();
+  const rows = LS.slice().sort((a, b) => b.date.localeCompare(a.date) || a.mo.localeCompare(b.mo));
+  return `<div class="panel"><div class="row"><h2 style="margin:0">Hours by week</h2><span class="sp"></span><button class="btn sm" data-act="logCsv">Export log CSV</button><button class="btn sm" data-act="addLog">Add a completed job by hand…</button></div>
+    ${chart}
+    <div class="tw" style="max-height:340px;margin-top:8px"><table><thead><tr><th>Week</th><th class="n">Jobs completed</th><th class="n">Planned h</th><th class="n">Actual h</th><th class="n">Variance h</th><th class="n">Efficiency</th><th class="n">Customer h</th><th class="n">Stock h</th><th class="n">On time</th><th class="n">WIP hrs booked</th><th class="n">Capacity h</th><th></th></tr></thead><tbody>
+    ${W.map(r => `<tr><td>${wkLabel(r.ws)}</td><td class="n">${r.n}</td><td class="n">${fh(r.pl)}</td><td class="n">${fh(r.ac)}</td><td class="n" style="color:${r.ac - r.pl > 0 ? 'var(--bad)' : 'var(--ok)'}">${r.n ? (r.ac - r.pl > 0 ? '+' : '') + fh(r.ac - r.pl) : ''}</td><td class="n">${pct(r.eff)}</td><td class="n">${fh(r.cust)}</td><td class="n">${fh(r.stock)}</td><td class="n">${pct(r.onTime)}</td><td class="n">${fh(r.booked)}</td><td class="n">${r.cap != null ? fh(r.cap) : '–'}</td><td><button class="btn sm" data-act="logWeek" data-ws="${r.ws}">Jobs</button></td></tr>`).join('') || '<tr><td colspan="12" class="sub">Nothing completed yet. Tick a job on the Week board to complete it.</td></tr>'}
+    </tbody></table></div>
+    <p class="sub">Efficiency = planned ÷ actual hours (over 100% means faster than planned). On time = completed on or before Manufacture-before. WIP hrs booked = hours booked that week on jobs still in progress or since completed.</p></div>
+   ${pgPanel(W)}
+   <div class="panel"><div class="row" style="margin-bottom:8px"><h2 style="margin:0">Completed jobs</h2>
+    <select id="lw"><option value="">All weeks (${logs().length})</option>${W.filter(r => r.n).map(r => `<option value="${r.ws}" ${LW === r.ws ? 'selected' : ''}>${wkLabel(r.ws)} (${r.n})</option>`).join('')}</select></div>
+    <div class="tw"><table><thead><tr><th>Completed</th><th>Week</th><th>MO</th><th>Type</th><th>Product</th><th>Customer / group</th><th>Part</th><th>Description</th><th class="n">Qty</th><th class="n">Planned h</th><th>Actual h</th><th class="n">Var h</th><th>Mfr before</th><th>On time</th><th>By</th><th>Note</th><th></th></tr></thead><tbody>
+    ${rows.map(l => `<tr><td>${fdw(l.date)}</td><td>${esc(l.weekNo)}</td><td><b>${esc(l.mo)}</b></td><td>${esc(l.type)}</td><td title="${esc(pgL(l))}">${esc(pgShort(pgL(l)) || '–')}</td><td>${esc(l.cust)}</td><td>${esc(l.part)}</td><td>${esc(l.desc)}</td><td class="n">${esc(l.qty)}</td><td class="n">${fh(l.plannedH)}</td>
+      <td><input type="number" min="0" step="0.25" data-lf="actualH" data-id="${l.id}" value="${l.actualH}"></td><td class="n">${fh(l.actualH - l.plannedH)}</td><td>${fd(l.mb)}</td><td>${l.mb ? (l.onTime ? '<span class="tag ok">Yes</span>' : '<span class="tag late">Late</span>') : ''}</td><td>${esc(l.by || '')}</td>
+      <td><input data-lf="note" data-id="${l.id}" value="${esc(l.note || '')}" style="width:140px"></td><td><button class="btn sm" data-act="unlog" data-id="${l.id}" title="Take this job off the log (back to WIP if it was in progress)">Undo</button></td></tr>`).join('') || '<tr><td colspan="17" class="sub">None</td></tr>'}
+    ${rows.length ? `<tr class="tot"><td colspan="9">${rows.length} jobs</td><td class="n">${fh(sum(rows, l => l.plannedH))}</td><td>${fh(sum(rows, l => l.actualH))}</td><td class="n">${fh(sum(rows, l => l.actualH - l.plannedH))}</td><td colspan="5"></td></tr>` : ''}
+    </tbody></table></div></div>`;
+}
+function settingsHTML() {
+  const sts = [...new Set([...S.jobs.map(j => j.status), ...S.set.excl, ...S.set.order, ...S.set.wipSt])].filter(Boolean).sort();
+  const chk = (list, attr) => sts.map(s => `<label><input type="checkbox" ${attr}="${esc(s)}" ${list.some(e => norm(e) === norm(s)) ? 'checked' : ''}> ${esc(s)}</label>`).join('');
+  return `<div class="panel"><h3 style="margin-top:0">Week</h3><div class="form">
+    <label>Week number</label><input data-s="weekNo" value="${esc(S.weekNo)}" style="width:80px">
+    <label>Monday (week commencing)</label><input type="date" data-s="weekStart" value="${esc(S.weekStart)}" style="width:170px"></div></div>
+   <div class="panel"><h3 style="margin-top:0">Hours available this week</h3>
+    <div class="row caps"><input type="number" min="0" step="0.5" data-s="weekCap" value="${S.set.weekCap}"> <b>h / week</b> <span class="sub">WIP jobs' remaining hours come off this first; new work fills the rest.</span></div>
+    <p class="sub"><label><input type="checkbox" data-s="capMode" ${S.set.capMode === 'file' ? 'checked' : ''}> When a file is loaded, use its weekly "Hours" figure${S.set.fileHours != null ? ` (last file: ${fh(S.set.fileHours)} h)` : ''}.</label> Changing the hours by hand turns this off.</p></div>
+   <div class="panel"><h3 style="margin-top:0">Planning order</h3>
+    <p class="sub">Jobs are planned: Expedite first, then by status (top of this list first), then earliest Manufacture-before, then the supply chain #. WIP jobs' remaining hours are reserved first; jobs then go into the week's plan in that order while hours remain (a job too big for what's left is skipped and smaller ones after it can still fit). Jobs in WIP are never put in the plan – they are tracked on the WIP tab.</p>
+    <textarea data-s="order" rows="6" style="width:260px">${esc(S.set.order.join('\n'))}</textarea>
+    <p class="sub">One status per line. Statuses not listed go last. The same order is used for the WIP list (board, WIP tab and printout).</p>
+    <h4>Statuses that send a job to WIP (off the weekly plan) when a file is loaded</h4><div class="row">${chk(S.set.wipSt, 'data-wst') || '<span class="sub">Load a file to see its statuses.</span>'}</div>
+    <h4>Statuses left off the plan (not fab work)</h4><div class="row">${chk(S.set.excl, 'data-excl') || '<span class="sub">Load a file to see its statuses.</span>'}</div></div>
+   <div class="panel"><h3 style="margin-top:0">Product types</h3>
+    <p>${PROD ? `Product list <b>${esc(PROD.name)}</b> · ${PROD.n.toLocaleString()} parts · loaded ${new Date(PROD.at).toLocaleDateString()} on this PC.` : '<b>No product list on this PC yet.</b>'}</p>
+    <div class="row"><button class="btn ${PROD ? '' : 'pri'}" data-act="import">${PROD ? 'Reload' : 'Load'} product list…</button><span class="sub">Pick <b>Products.xlsx</b> from S:\\Technical\\Schedule\\Data (or drop it on the page).</span></div>
+    <p class="sub">Each job's part number is looked up to get its Product Group (e.g. EFG Exhaust, MFG Emission). Jobs are tagged when the weekly file is loaded and completed jobs keep their tag, so hours by product type show on every PC. Reload the list when new parts are added. ${S.jobs.length ? `${S.jobs.filter(j => !pgJ(j)).length} of this week's ${S.jobs.length} jobs have no product type.` : ''}</p></div>
+   <div class="panel"><h3 style="margin-top:0">${CLOUD ? 'Team sync' : 'Shared file (team)'}</h3>
+    <div class="form" style="margin-bottom:10px"><label>Your name</label><div><input data-me value="${esc(me())}" placeholder="e.g. Sam" style="width:200px"> <span class="sub">saved on this PC; recorded against hours you book and jobs you complete</span></div></div>
+    ${CLOUD ? (SYNC.fh && SYNC.state === 'on' ? `<p>Team sync is on · signed in as <b>${esc(CLOUD.email())}</b>${SYNC.lastSync ? ' · last synced ' + SYNC.lastSync.toLocaleTimeString() : ''}.</p>${SYNC.err ? `<p style="color:${CLOUD.offline ? '#a35a00' : 'var(--bad)'}">${esc(SYNC.err)}</p>` : ''}
+        <div class="row"><button class="btn" data-act="syncNow">Sync now</button><button class="btn" data-act="signOut">Sign out</button></div>
+        <p class="sub">Everyone signed in to this app sees the same plan, WIP and completed log, on iPads, phones and PCs. Changes show on other devices within a few seconds. With no connection it keeps working and catches up when the connection is back.</p>`
+      : `<p><b>Not signed in</b>, so changes stay on this device only.</p><div class="row"><button class="btn pri" data-act="signIn">Sign in…</button></div>`)
+      + '<p class="sub">Moving across from the PC version: on the PC, Settings → Backup → Save backup, then here use Restore backup… (or pick the team\'s <b>Fab Week Planner data.json</b>). It is merged into the team\'s data.</p>'
+    : !FS_OK ? '<p class="sub" style="color:var(--bad)">Sharing needs Microsoft Edge or Google Chrome on a PC.</p>'
+      : SYNC.fh ? `<p>Connected to <b>${esc(SYNC.fh.name)}</b>${SYNC.state === 'need' ? ' – <b>needs reconnecting</b>' : ''}${SYNC.lastSync ? ' · last synced ' + SYNC.lastSync.toLocaleTimeString() : ''}.</p>${SYNC.err ? `<p style="color:var(--bad)">${esc(SYNC.err)}</p>` : ''}
+        <div class="row">${SYNC.state === 'need' ? '<button class="btn pri" data-act="reconnect">Reconnect</button>' : '<button class="btn" data-act="syncNow">Sync now</button>'}<button class="btn" data-act="disconnect">Disconnect this PC</button></div>`
+      : `<p class="sub">Keep the schedule in one file in a SharePoint / Teams folder that is synced to each PC with OneDrive. Everyone opens this planner and connects to the same file; changes appear on other PCs within a few seconds.</p>
+        <div class="row"><button class="btn pri" data-act="shareCreate">Create shared file…</button><button class="btn" data-act="shareOpen">Open shared file…</button></div>
+        <p class="sub"><b>Create</b> once (it starts with what's on this PC). Everyone else uses <b>Open</b>.</p>`}</div>
+   <div class="panel"><h3 style="margin-top:0">Backup</h3><div class="row">
+    <button class="btn" data-act="backup">Save backup (.json)</button><button class="btn" data-act="restore">Restore backup…</button>
+    <button class="btn" data-act="clearHand" ${Object.keys(S.ov).length ? '' : 'disabled'}>Clear hand changes to the plan</button>
+    <button class="btn" data-act="wipe" style="color:var(--bad)">Start empty…</button></div>
+    <p class="sub">Everything is also kept in this browser, so the planner still works if the shared file can't be reached, and catches up when it can. A backup is a copy you can keep or restore.</p></div>`;
+}
+
+/* ---------- changes ---------- */
+function setOv(mo, patch) {
+  const o = Object.assign({}, S.ov[mo], patch);
+  for (const k in o) if (o[k] == null || o[k] === '' || o[k] === false) delete o[k];
+  if (realKeys(o).length) S.ov[mo] = o; else delete S.ov[mo];
+  save(); render();
+}
+function placeJob(mo, target) {
+  if (target === 'wip') return S.wip[mo] ? null : startJob(mo);
+  if (S.wip[mo]) return toast(`${mo} is in WIP, so it stays out of the weekly plan. Complete it, or take it off WIP first.`);
+  if (target === 'hold') setOv(mo, { hold: true, must: null }); else setOv(mo, { hold: null, must: true });
+}
+const findJob = mo => allJobs().find(x => x.mo === mo) || (lastLog(mo) && { ...lastLog(mo) });
+const snap = j => ({ n: j.n, type: j.type, so: j.so, cust: j.cust, mo: j.mo, part: j.part, desc: j.desc, qty: j.qty, hrs: j.hrs, mb: j.mb, disp: j.disp, status: j.status, pg: j.pg || '' });
+function startJob(mo, date) {
+  const j = findJob(mo); if (!j || S.wip[mo]) return;
+  S.wip[mo] = { key: uid(), j: snap(j), started: date || today(), src: 'hand', remain: null, by: me() };
+  save(); render(); toast(`${mo} moved to WIP (off the weekly plan)`);
+}
+function bookHours(mo, h, date) {
+  const w = S.wip[mo]; if (!w || !(h > 0)) return toast('Enter the hours to book');
+  S.book[uid()] = { w: w.key, mo, date: date || today(), h: +h, by: me() };
+  if (w.remain != null) w.remain = Math.max(0, w.remain - h);
+  save(); render(); toast(`${fh(h)} h booked on ${mo}`);
+}
+function defaultDoneDate(mo) {
+  const t = today();
+  if (!S.weekStart || (t >= S.weekStart && t <= addDays(S.weekStart, 6))) return t;
+  return t < S.weekStart ? S.weekStart : addDays(S.weekStart, 4);
+}
+function completeDlg(mo) {
+  const j = findJob(mo); if (!j) return;
+  const w = S.wip[mo], b = booked(w), ph = planH(j);
+  openDlg(`Complete ${esc(mo)} · ${esc(j.part)}`, `<p class="sub" style="margin-top:0">${esc(j.desc)} · ${esc(j.cust)} · Mfr before ${fdw(j.mb) || '–'}</p>
+   <div class="form"><label>Completed on</label><input type="date" id="cD" value="${defaultDoneDate(mo)}" style="width:170px">
+    <label>Actual hours (total)</label><div><input type="number" id="cH" min="0" step="0.25" value="${b > 0 ? b : ph}" style="width:90px"> <span class="sub">planned ${fh(ph)} h${w ? ` · ${fh(b)} h already booked on WIP` : ''}</span></div>
+    <label>Note</label><textarea id="cN" rows="2">${esc((S.ov[mo] || {}).note || (w && w.note) || '')}</textarea></div>`,
+    `<button class="btn" data-act="close">Cancel</button><button class="btn go" id="cOk">Complete</button>`);
+  $('#cOk').onclick = () => {
+    const date = $('#cD').value || today(), ah = +$('#cH').value || 0, ws = mondayOf(date);
+    const id = uid(); S.log[id] = ({ id, mo, date, weekStart: ws, weekNo: S.weeks[ws] && S.weeks[ws].weekNo || isoWeek(ws), day: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'][dOf(date).getUTCDay()],
+      type: j.type, so: j.so, cust: j.cust, part: j.part, desc: j.desc, qty: j.qty, pg: pgJ(j), plannedH: ph, actualH: ah, mb: j.mb, onTime: !j.mb || date <= j.mb,
+      expedite: !!(S.ov[mo] || {}).exp, note: $('#cN').value.trim(), loggedAt: new Date().toISOString(), by: me(), wkey: w ? w.key : '', wip: w ? structuredClone(w) : null });
+    delete S.wip[mo];
+    save(); $('#dlg').close(); render(); toast(`${mo} completed · ${fh(ah)} h logged to week ${isoWeek(ws)}`);
+  };
+}
+function unlog(id) {
+  const l = S.log[id]; if (!l) return;
+  if (!confirm(`Take ${l.mo} off the completed log?${l.wip ? ' It goes back onto WIP with its booked hours.' : ''}`)) return;
+  delete S.log[id];
+  if (l.wip && !S.wip[l.mo]) S.wip[l.mo] = l.wip;
+  save(); render();
+}
+function addLogDlg() {
+  openDlg('Add a completed job by hand', `<p class="sub" style="margin-top:0">For a job that isn't in the file (or WIP), e.g. a rework or an unplanned job.</p><div class="form">
+    <label>MO number</label><input id="aM"><label>Type</label><select id="aT"><option>Customer</option><option>Stock</option></select>
+    <label>Customer / group</label><input id="aC"><label>Part</label><input id="aP"><label>Product type</label>${pgSelect('aG', '')}<label>Description</label><input id="aDs">
+    <label>Qty</label><input type="number" id="aQ" value="1" style="width:80px"><label>Planned hours</label><input type="number" id="aPH" step="0.25" style="width:90px">
+    <label>Actual hours</label><input type="number" id="aAH" step="0.25" style="width:90px"><label>Completed on</label><input type="date" id="aD" value="${today()}" style="width:170px">
+    <label>Note</label><input id="aN"></div>`, `<button class="btn" data-act="close">Cancel</button><button class="btn go" id="aOk">Add</button>`);
+  $('#aOk').onclick = () => {
+    const mo = $('#aM').value.trim(); if (!mo) return toast('Enter the MO number');
+    const date = $('#aD').value || today(), ws = mondayOf(date);
+    const id = uid(); S.log[id] = ({ id, mo, date, weekStart: ws, weekNo: S.weeks[ws] && S.weeks[ws].weekNo || isoWeek(ws), day: '', type: $('#aT').value, so: '', cust: $('#aC').value.trim(), part: $('#aP').value.trim(), pg: $('#aG').value || pgOf($('#aP').value), desc: $('#aDs').value.trim(), qty: +$('#aQ').value || '', plannedH: +$('#aPH').value || 0, actualH: +$('#aAH').value || 0, mb: '', onTime: true, expedite: false, note: $('#aN').value.trim(), loggedAt: new Date().toISOString(), by: me(), wkey: '', wip: null });
+    save(); $('#dlg').close(); render();
+  };
+}
+function nextIntNo() { let n = 0; for (const m of [...Object.keys(S.manual), ...logs().map(l => l.mo)]) { const x = m.match(/^INT-(\d+)$/); if (x) n = Math.max(n, +x[1]); } return 'INT-' + String(n + 1).padStart(4, '0'); }
+function addJobDlg(mo) {
+  const e = mo ? S.manual[mo] : null, o = (mo && S.ov[mo]) || {};
+  const v = o.hold ? 'hold' : o.must ? 'must' : '';
+  openDlg(e ? `Edit job ${esc(mo)}` : 'Add a job to the plan', `<p class="sub" style="margin-top:0">For internal work (maintenance, jigs, rework…) or an expedited job that isn't in this week's supply chain file. It stays on the plan each week until it's completed.</p>
+   <div class="form">
+    <label>Type</label><select id="jT">${['Internal', 'Customer', 'Stock'].map(t => `<option ${(e ? e.type : 'Internal') === t ? 'selected' : ''}>${t}</option>`).join('')}</select>
+    <label>MO / job number</label><div><input id="jM" value="${esc(e ? e.mo : '')}" ${e ? 'disabled' : ''} placeholder="${nextIntNo()}" style="width:160px"> <span class="sub">${e ? '' : 'leave blank for the next internal number'}</span></div>
+    <label>Customer / group</label><input id="jC" value="${esc(e ? e.cust : '')}" placeholder="e.g. Aletek – Workshop">
+    <label>Sales order</label><input id="jS" value="${esc(e ? e.so : '')}" style="width:160px">
+    <label>Part</label><input id="jP" value="${esc(e ? e.part : '')}" style="width:160px">
+    <label>Product type</label>${pgSelect('jG', e ? e.pg || '' : '')}
+    <label>Description</label><input id="jD" value="${esc(e ? e.desc : '')}" placeholder="What needs doing">
+    <label>Qty</label><input type="number" id="jQ" min="0" value="${e ? esc(e.qty) : 1}" style="width:90px">
+    <label>Hours</label><input type="number" id="jH" min="0" step="0.25" value="${e ? e.hrs : ''}" style="width:90px">
+    <label>Needed by</label><input type="date" id="jB" value="${e ? esc(e.mb) : ''}" style="width:170px">
+    <label>This week</label><select id="jDay"><option value="">Auto (planner decides)</option><option value="must" ${v === 'must' ? 'selected' : ''}>Must do this week</option><option value="hold" ${v === 'hold' ? 'selected' : ''}>Not this week</option></select>
+    <label>Expedite</label><label><input type="checkbox" id="jX" ${(e ? o.exp : false) ? 'checked' : ''}> plan before everything else</label>
+    <label>Note</label><input id="jN" value="${esc(o.note || '')}">
+   </div>`, `<button class="btn" data-act="close">Cancel</button><button class="btn pri" id="jOk">${e ? 'Save' : 'Add to plan'}</button>`);
+  $('#jX').checked = !!o.exp;
+  $('#jOk').onclick = () => {
+    const id = e ? e.mo : ($('#jM').value.trim() || nextIntNo());
+    if (!e && allJobs().some(j => j.mo === id)) return toast(`${id} is already on the list – open it and tick Expedite instead`);
+    if (!$('#jD').value.trim() && !$('#jP').value.trim()) return toast('Enter a description or part');
+    const type = $('#jT').value;
+    S.manual[id] = { n: '', type, so: $('#jS').value.trim(), cust: $('#jC').value.trim() || (type === 'Internal' ? 'Aletek – internal' : ''), mo: id, part: $('#jP').value.trim(), pg: $('#jG').value || pgOf($('#jP').value), desc: $('#jD').value.trim(),
+      qty: $('#jQ').value === '' ? '' : +$('#jQ').value, hrs: +$('#jH').value || 0, mb: $('#jB').value, disp: '', late: '', status: 'Added', man: true, by: e ? e.by : me(), added: e ? e.added : today() };
+    const d = $('#jDay').value;
+    $('#dlg').close();
+    setOv(id, { hrs: null, must: d === 'must' || null, hold: d === 'hold' || null, exp: $('#jX').checked, note: $('#jN').value.trim() });
+    toast(e ? `${id} updated` : `${id} added to the plan`);
+  };
+}
+function editDlg(mo) {
+  const j = findJob(mo); if (!j) return;
+  const o = S.ov[mo] || {}, w = S.wip[mo], l = lastLog(mo), v = o.hold ? 'hold' : o.must ? 'must' : '';
+  const actions = l ? `<button class="btn" data-act="unlogMo" data-mo="${esc(mo)}">Undo completion</button>`
+    : `${w ? '' : `<button class="btn" data-act="start" data-mo="${esc(mo)}">Start (move to WIP)</button>`}<button class="btn go" data-act="complete" data-mo="${esc(mo)}">Complete…</button>`;
+  const manBtns = S.manual[mo] && !j.gone ? `<button class="btn" data-act="editManual" data-mo="${esc(mo)}">Edit job details</button><button class="btn" data-act="delManual" data-mo="${esc(mo)}" style="color:var(--bad)">Delete job</button>` : '';
+  openDlg(`${esc(j.mo)} · ${esc(j.part)}`, `<p class="sub" style="margin-top:0">${esc(j.desc)} · ${esc(j.cust)} · ${esc(j.type)} · SO ${esc(j.so)} · Qty ${esc(j.qty)} · ${esc(j.status)} · Mfr before ${fdw(j.mb) || '–'} · Dispatch ${esc(j.disp)}</p>
+   ${l ? `<p><span class="tag ok">Completed ${fdw(l.date)} · ${fh(l.actualH)} h actual</span></p>` : ''}
+   ${w ? `<div class="panel" style="padding:10px"><b>In progress</b> since ${fd(w.started) || '?'} · ${fh(booked(w))} h booked${bookingsOf(w).length ? ` <span class="sub">(${bookingsOf(w).map(b => fd(b.date) + ' ' + fh(b.h) + ' h' + (b.by ? ' ' + esc(b.by) : '')).join(', ')})</span>` : ''}
+     <div class="row" style="margin-top:6px">Book <input type="number" id="bH" min="0" step="0.25" style="width:70px"> h on <input type="date" id="bD" value="${today()}"><button class="btn sm" id="bOk">Book</button><span class="sp"></span><button class="btn sm" data-act="unwip" data-mo="${esc(mo)}">Take off WIP</button></div></div>` : ''}
+   <div class="form"><label>Planned hours</label><div><input type="number" id="eH" min="0" step="0.25" value="${o.hrs != null ? o.hrs : ''}" placeholder="${fh(j.hrs)}" style="width:90px"> <span class="sub">${S.manual[mo] ? 'entered' : 'file says'} ${fh(j.hrs)} h; leave blank to use it</span></div>
+    ${w ? `<label>Remaining hours</label><div><input type="number" id="eR" min="0" step="0.25" value="${w.remain != null ? w.remain : ''}" placeholder="${fh(remainH(j))}" style="width:90px"> <span class="sub">blank = planned minus booked</span></div>` : ''}
+    ${w ? '<label>This week</label><span class="sub">In WIP – its remaining hours are reserved; not in the plan list</span>' : `<label>This week</label><select id="eD"><option value="">Auto (planner decides)</option><option value="must" ${v === 'must' ? 'selected' : ''}>Must do this week</option><option value="hold" ${v === 'hold' ? 'selected' : ''}>Not this week</option></select>`}
+    <label>Expedite</label><label><input type="checkbox" id="eX" ${o.exp ? 'checked' : ''}> plan before everything else</label>
+    <label>Note</label><textarea id="eN" rows="2">${esc(o.note || '')}</textarea></div>`,
+    `${actions}${manBtns}<span class="sp"></span><button class="btn" data-act="close">Cancel</button><button class="btn pri" id="eOk">Save</button>`);
+  if (w) $('#bOk').onclick = () => { $('#dlg').close(); bookHours(mo, +$('#bH').value, $('#bD').value); };
+  $('#eOk').onclick = () => {
+    const d = $('#eD') ? $('#eD').value : '', hv = $('#eH').value;
+    if (S.wip[mo] && $('#eR')) S.wip[mo].remain = $('#eR').value === '' ? null : +$('#eR').value;
+    $('#dlg').close();
+    setOv(mo, { hrs: hv === '' ? null : +hv, must: d === 'must' || null, hold: d === 'hold' || null, exp: $('#eX').checked, note: $('#eN').value.trim() });
+  };
+}
+function openDlg(title, body, foot) { const d = $('#dlg'); d.innerHTML = `<div class="dh">${title}</div><div class="db">${body}</div><div class="df">${foot}</div>`; if (!d.open) d.showModal(); }
+
+async function loadFile(file) {
+  try {
+    const xl = /\.(xlsx|xlsm)$/i.test(file.name);
+    if (xl && file.size > 2e6) toast('Reading ' + file.name + '…');
+    const grids = xl ? await readXlsx(await file.arrayBuffer()) : [textGrid(await file.text())];
+    const pm = xl && parseProducts(grids);
+    if (pm) return setProducts(pm, file.name);
+    applyImport(parseExport(grids), file.name);
+  } catch (e) { console.error(e); openDlg('Could not read the file', `<p>${esc(e.message)}</p>`, '<button class="btn" data-act="close">OK</button>'); }
+}
+/* ---------- product types (Products.xlsx: Code -> ProductGroup) ---------- */
+let PROD = null;   // kept per PC in IndexedDB; jobs and completed jobs carry their own pg, so it is shared through them
+const pkey = s => String(s == null ? '' : s).trim().toLowerCase();
+const mkProd = (map, name, at) => ({ map, name, at, n: map.size, groups: [...new Set(map.values())].sort() });
+const pgOf = part => (PROD && PROD.map.get(pkey(part))) || '';
+const pgJ = j => (j && (j.pg || pgOf(j.part))) || '';
+const pgL = l => l.pg || pgOf(l.part) || '';
+const pgShort = g => g ? g.replace(/\s*\(.*$/, '') : '';
+const pgLong = g => ((g || '').match(/\((.*)\)/) || [])[1] || '';
+function parseProducts(grids) {
+  for (const g of grids) {
+    const hi = g.slice(0, 20).findIndex(r => r && r.some(c => norm(c) === 'code') && r.some(c => ['productgroup', 'product group'].includes(norm(c))));
+    if (hi < 0) continue;
+    const h = g[hi].map(norm), ci = h.indexOf('code'), gi = h.findIndex(x => x === 'productgroup' || x === 'product group'), map = new Map();
+    for (let i = hi + 1; i < g.length; i++) { const r = g[i]; if (!r) continue; const c = pkey(r[ci]), v = String(r[gi] == null ? '' : r[gi]).trim(); if (c && v) map.set(c, v); }
+    return map;
+  }
+  return null;
+}
+function tagProducts() {
+  let n = 0;
+  const tag = j => { const g = j && pgOf(j.part); if (g && j.pg !== g) { j.pg = g; n++; } };
+  S.jobs.forEach(tag); Object.values(S.manual).forEach(tag); Object.values(S.wip).forEach(w => tag(w.j));
+  for (const l of logs()) if (!l.pg) { const g = pgOf(l.part); if (g) { l.pg = g; n++; } }
+  return n;
+}
+async function setProducts(map, name) {
+  if (!map.size) return toast('No parts found in ' + name);
+  PROD = mkProd(map, name, new Date().toISOString());
+  try { await idb('put', { map: [...map], name, at: PROD.at }, 'products'); } catch (e) { console.warn(e); }
+  if (CLOUD && CLOUD.signedIn()) CLOUD.putProducts({ map: [...map], name, at: PROD.at }).then(() => toast('Product list shared with every device')).catch(e => toast('Product list kept on this device only: ' + e.message));
+  const n = tagProducts();
+  save(); render();
+  toast(`Product list loaded: ${map.size.toLocaleString()} parts · ${n} jobs given a product type`);
+}
+function pgSelect(id, cur) {
+  const L = [...new Set([...(PROD ? PROD.groups : []), ...S.jobs.map(j => j.pg), ...logs().map(l => l.pg), cur].filter(Boolean))].sort();
+  return `<select id="${id}"><option value="">${PROD ? 'Look up from the part number' : 'Not set'}</option>${L.map(g => `<option ${g === cur ? 'selected' : ''}>${esc(g)}</option>`).join('')}</select>`;
+}
+function pgCols(W) { const t = {}; for (const r of W) for (const g in r.pg) t[g] = (t[g] || 0) + r.pg[g].h; return Object.keys(t).sort((a, b) => (a === '') - (b === '') || t[b] - t[a]); }
+function pgPanel(W) {
+  const R = W.filter(r => r.n), G = pgCols(R);
+  if (!R.length) return '';
+  const tot = g => sum(R, r => r.pg[g] ? r.pg[g].h : 0), totN = g => sum(R, r => r.pg[g] ? r.pg[g].n : 0);
+  const cell = (h, n) => n ? `${fh(h)} <span class="sub">(${n})</span>` : '–';
+  return `<div class="panel"><div class="row"><h2 style="margin:0">Completed hours by product type</h2><span class="sp"></span><span class="sub">${PROD ? 'Product list: ' + esc(PROD.name) : 'No product list on this PC – see Settings'}</span></div>
+   <div class="tw" style="max-height:340px;margin-top:8px"><table><thead><tr><th>Week</th>${G.map(g => `<th class="n" title="${esc(g || 'No product type')}">${esc(g ? pgShort(g) : 'Unassigned')}<div class="sub" style="font-weight:400">${esc(g ? pgLong(g) : 'no product type')}</div></th>`).join('')}<th class="n">Total actual h</th></tr></thead><tbody>
+   ${R.map(r => `<tr><td>${wkLabel(r.ws)}</td>${G.map(g => `<td class="n">${r.pg[g] ? cell(r.pg[g].h, r.pg[g].n) : '–'}</td>`).join('')}<td class="n"><b>${fh(r.ac)}</b></td></tr>`).join('')}
+   <tr class="tot"><td>All weeks</td>${G.map(g => `<td class="n">${cell(tot(g), totN(g))}</td>`).join('')}<td class="n">${fh(sum(R, r => r.ac))}</td></tr></tbody></table></div>
+   <p class="sub">Actual hours of jobs completed each week, by the part's Product Group in the product list (number of jobs in brackets). A completed job keeps the product type it had when it was completed.</p></div>`;
+}
+function applyImport({ jobs, info }, name) {
+  if (!jobs.length) throw new Error('No jobs found under the header row.');
+  const ws = info.weekStart ? mondayOf(info.weekStart) : (S.weekStart || mondayOf(today()));
+  const wn = info.weekNo || isoWeek(ws), newWeek = String(wn) !== String(S.weekNo) || ws !== S.weekStart;
+  const keep = new Set(jobs.map(j => j.mo)), kept = Object.keys(S.ov).filter(m => keep.has(m)).length;
+  const keepOv = new Set([...keep, ...Object.keys(S.manual), ...Object.keys(S.wip)]);
+  // (rolled jobs are added to keepOv below, once known)
+  const zero = jobs.filter(j => !(j.hrs > 0)).length;
+  const wipSt = new Set(S.set.wipSt.map(norm));
+  const wipIn = jobs.filter(j => wipSt.has(norm(j.status)) && !lastLog(j.mo)), newWip = wipIn.filter(j => !S.wip[j.mo]).length, oldWip = wipIn.length - newWip;
+  const manDone = newWeek ? Object.keys(S.manual).filter(m => lastLog(m)) : [];
+  // unfinished jobs from the current week's plan move to WIP, keeping their allocated hours
+  const roll = newWeek && S.weekStart && S.jobs.length ? compute().plan.filter(x => !x.done && !x.w && !x.l) : [];
+  const rollWk = S.weekNo, rollStart = S.weekStart;
+  const goneWip = Object.keys(S.wip).filter(m => !keep.has(m)).length;
+  const loggedStill = jobs.filter(j => lastLog(j.mo)).length;
+  const tagged = PROD ? jobs.filter(j => pgOf(j.part)).length : 0;
+  openDlg('Load this file?', `<p><b>${esc(name)}</b></p><ul>
+     <li>Week ${esc(wn)}, commencing ${fdw(ws)}</li><li>${jobs.length} jobs · ${fh(sum(jobs, j => j.hrs))} h · ${zero} with 0 hours</li>
+     ${info.hours != null ? `<li>Weekly hours in file: ${fh(info.hours)}${S.set.capMode === 'file' ? ' (used as this week\'s capacity)' : ' (your own weekly hours are kept)'}</li>` : ''}
+     ${wipIn.length ? `<li>${wipIn.length} jobs are ${esc(S.set.wipSt.join(' / '))}: they go to the WIP section, not the weekly plan (${newWip} new to WIP, ${oldWip} already on WIP)</li>` : ''}
+     ${roll.length ? `<li><b>${roll.length} unfinished jobs from week ${esc(rollWk)}'s plan move to WIP</b>, keeping their ${fh(sum(roll, x => x.h))} h allocated. Those hours are reserved first this week.</li>` : ''}
+     ${manDone.length ? `<li>${manDone.length} jobs you added by hand and completed are cleared from the plan (they stay in the completed log)</li>` : ''}
+     ${goneWip ? `<li>${goneWip} WIP jobs are not in this file. They stay on WIP (marked "Not in file") until you complete them or take them off.</li>` : ''}
+     ${PROD ? `<li>Product types: ${tagged} of ${jobs.length} jobs found in ${esc(PROD.name)}${tagged < jobs.length ? ' (the rest show as Unassigned)' : ''}</li>` : `<li style="color:var(--bad)">No product list on this PC, so new jobs won't get a product type. To record hours by product type, load Products.xlsx in Settings first.</li>`}
+     ${loggedStill ? `<li>${loggedStill} jobs already logged as completed are still in the file. They're kept off the plan.</li>` : ''}
+     ${kept ? `<li>${kept} jobs you changed before are still in the file: their hours, expedite and notes are kept${newWeek ? '; must-dos and holds are cleared for the new week' : ''}.</li>` : ''}</ul>
+     <p class="sub">This replaces the current job list. WIP and the completed log are kept.</p>`,
+    `<button class="btn" data-act="close">Cancel</button><button class="btn pri" id="impOk">Load</button>`);
+  $('#impOk').onclick = () => {
+    for (const x of roll) {
+      S.wip[x.j.mo] = { key: uid(), j: snap(x.j), started: rollStart, src: 'rollover', fromWeek: rollWk, remain: null, by: me() };
+      keepOv.add(x.j.mo);
+      if (x.h > 0) S.ov[x.j.mo] = Object.assign({}, S.ov[x.j.mo], { hrs: x.h });   // lock in the allocated hours
+    }
+    const oldPg = {}; for (const j of S.jobs) if (j.pg) oldPg[j.mo] = j.pg;
+    for (const j of jobs) j.pg = pgOf(j.part) || oldPg[j.mo] || (S.wip[j.mo] && S.wip[j.mo].j && S.wip[j.mo].j.pg) || '';
+    const ov = {};
+    for (const m of keepOv) if (S.ov[m]) { const o = { ...S.ov[m] }; if (newWeek) { delete o.must; delete o.hold; } if (realKeys(o).length) ov[m] = o; }
+    Object.assign(S, { jobs, ov, weekNo: wn, weekStart: ws, fileName: name, importedAt: new Date().toISOString() });
+    if (info.hours != null) { S.set.fileHours = info.hours; if (S.set.capMode === 'file') S.set.weekCap = info.hours; }
+    if (info.custShare != null) S.set.custShare = info.custShare;
+    for (const j of jobs) {
+      if (S.wip[j.mo]) S.wip[j.mo].j = snap(j);
+      else if (wipSt.has(norm(j.status)) && !lastLog(j.mo)) S.wip[j.mo] = { key: uid(), j: snap(j), started: '', src: 'file', remain: null };
+    }
+    for (const m of manDone) delete S.manual[m];
+    S.weeks[ws] = { weekNo: wn, cap: S.set.weekCap, fileName: name };
+    save(); $('#dlg').close(); if (TAB === 'settings') TAB = 'board'; render(); toast(`Loaded ${jobs.length} jobs for week ${wn}`);
+  };
+}
+function pasteDlg() {
+  openDlg('Paste from Excel', `<p class="sub" style="margin-top:0">In the supply chain file, select from the header row (# … Status) down to the last job, copy, and paste here.</p><textarea id="pT" rows="10" style="width:100%"></textarea>`,
+    `<button class="btn" data-act="close">Cancel</button><button class="btn pri" id="pOk">Read</button>`);
+  $('#pOk').onclick = () => { try { applyImport(parseExport([textGrid($('#pT').value)]), 'pasted data'); } catch (e) { toast(e.message); } };
+}
+
+/* ---------- print & export ---------- */
+function printWeek() {
+  const R = compute(), ref = today() > R.ws ? today() : R.ws;
+  // late = Manufacture-before already passed when the week starts (same rule as the board); due = falls inside the week
+  const lateD = x => !x.done && x.j.mb && x.j.mb < R.ws ? Math.round((dOf(ref) - dOf(x.j.mb)) / 864e5) : 0;
+  const due = x => !x.done && x.j.mb && x.j.mb >= R.ws && x.j.mb <= R.we;
+  const head = hrs => `<tr><th>#</th><th>Type</th><th>Product</th><th>MO</th><th>Part</th><th>Description</th><th>Qty</th><th>SO</th>${hrs ? '<th>Hrs</th>' : ''}<th>Mfr before</th><th>Status</th><th>Note</th><th>Done</th><th>Actual hrs</th><th>Who</th></tr>`;
+  const row = (x, n, hrs) => { const ld = lateD(x);
+    return `<tr class="${ld ? 'late' : due(x) ? 'due' : ''}"><td>${n}</td><td>${esc(x.j.type)}</td><td>${esc(pgShort(pgJ(x.j)))}</td><td><b>${esc(x.j.mo)}</b>${x.o.exp ? ' ★' : ''}</td><td>${esc(x.j.part)}</td><td>${esc(x.j.desc)}</td><td>${esc(x.j.qty)}</td><td>${esc(x.j.so)}</td>${hrs ? `<td>${fh(x.h)}</td>` : ''}<td class="mb">${fd(x.j.mb)}${ld ? ` <span class="lt">LATE ${ld} d</span>` : due(x) ? ' <span class="dw">DUE</span>' : ''}</td><td>${esc(x.j.man ? 'Added' : x.j.status)}</td><td>${esc(x.o.note || '')}</td><td class="box">${x.done ? '✓' : '☐'}</td><td class="wr">${x.done ? fh(x.l.actualH) : ''}</td><td class="wr"></td></tr>`; };
+  const nl = a => a.filter(lateD).length, lateTxt = a => nl(a) ? ` · <span style="color:#e30414">${nl(a)} late</span>` : '';
+  const logo = $('header .logo').src, by = me();
+  $('#print').innerHTML = `<div class="pg">
+   <div class="phead"><img src="${logo}" alt="Aletek"><div class="t">Fabrication weekly plan<small>Bundaberg · Week ${esc(S.weekNo)} · ${fdw(R.ws)} to ${fdw(R.we)}</small></div>
+    <div class="m">Printed ${new Date().toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' })}${by ? '<br>by ' + esc(by) : ''}<br>Source: ${esc(S.fileName)}</div></div>
+   <h3>In progress (WIP) – ${R.wip.length} jobs${lateTxt(R.wip)}</h3><table><thead>${head(false)}</thead><tbody>${R.wip.map((x, i) => row(x, i + 1, false)).join('')}</tbody></table>
+   <h3>This week's plan – ${R.plan.length} jobs, ${fh(R.used)} h${lateTxt(R.plan)}</h3><table><thead>${head(true)}</thead><tbody>${R.plan.map(x => row(x, x.seq, true)).join('')}</tbody></table>
+   <div class="pfoot"><span>Aletek · Fab Week Planner · ★ = expedite · <span class="lt">LATE n d</span> = Manufacture-before passed (days late) · <span class="dw">DUE</span> = Manufacture-before this week</span><span class="sp"></span><span>Supervisor sign-off: ______________________ Date: __________</span></div></div>`;
+  window.print();
+}
+
+const csvq = v => { const s = String(v == null ? '' : v); return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
+const csv = rows => '﻿' + rows.map(r => r.map(csvq).join(',')).join('\r\n');
+function exportPlan() {
+  const R = compute(), rows = [['Section', 'Seq', 'Type', 'Product type', 'Sales order', 'Customer / Stock group', 'MO Number', 'Part', 'Part description', 'Qty', 'Hours', 'Cum. hours', 'Manufacture before', 'Dispatch', 'Status', 'WIP booked hrs', 'Expedite', 'Completed', 'Actual hrs', 'Note']];
+  const line = (sec, n, x, cum) => [sec, n, x.j.type, pgJ(x.j), x.j.so, x.j.cust, x.j.mo, x.j.part, x.j.desc, x.j.qty, fh(x.h), cum == null ? '' : fh(cum), x.j.mb, x.j.disp, x.j.status, x.w ? fh(booked(x.w)) : '', x.o.exp ? 'Y' : '', x.done ? x.l.date : '', x.done ? x.l.actualH : '', x.o.note || ''];
+  R.wip.forEach((x, i) => rows.push(line('WIP (hours left)', i + 1, x)));
+  R.plan.forEach(x => rows.push(line('Week plan', x.seq, x, x.cum)));
+  for (const [lab, arr] of [['Completed from WIP', R.wipDone], ["Didn't fit", R.nofit], ['Held', R.held], ['Completed earlier', R.prior], ['Not fab work', R.off]]) arr.forEach(x => rows.push(line(lab, '', x)));
+  download(`Fab plan week ${S.weekNo}.csv`, csv(rows), 'text/csv');
+}
+function exportLog() {
+  const rows = [['Completed', 'Week', 'Week commencing', 'Day', 'MO Number', 'Type', 'Product type', 'Sales order', 'Customer / Stock group', 'Part', 'Part description', 'Qty', 'Planned hrs', 'Actual hrs', 'Variance hrs', 'Manufacture before', 'On time', 'Expedited', 'By', 'Note']];
+  for (const l of logs().sort((a, b) => a.date.localeCompare(b.date))) rows.push([l.date, l.weekNo, l.weekStart, l.day, l.mo, l.type, pgL(l), l.so, l.cust, l.part, l.desc, l.qty, l.plannedH, l.actualH, Math.round((l.actualH - l.plannedH) * 100) / 100, l.mb, l.mb ? (l.onTime ? 'Y' : 'N') : '', l.expedite ? 'Y' : '', l.by || '', l.note]);
+  rows.push([]); rows.push(['Week commencing', 'Week', 'Jobs completed', 'Planned hrs', 'Actual hrs', 'Efficiency', 'Customer hrs', 'Stock hrs', 'On time %', 'WIP hrs booked', 'Capacity hrs']);
+  for (const r of weekRows()) rows.push([r.ws, S.weeks[r.ws] && S.weeks[r.ws].weekNo || isoWeek(r.ws), r.n, fh(r.pl), fh(r.ac), r.eff == null ? '' : Math.round(r.eff * 100) + '%', fh(r.cust), fh(r.stock), r.onTime == null ? '' : Math.round(r.onTime * 100) + '%', fh(r.booked), r.cap == null ? '' : r.cap]);
+  const PW = weekRows().filter(r => r.n), G = pgCols(PW);
+  rows.push([]); rows.push(['Week commencing', 'Week', ...G.map(g => (g || 'Unassigned') + ' – actual hrs'), 'Total actual hrs']);
+  for (const r of PW) rows.push([r.ws, S.weeks[r.ws] && S.weeks[r.ws].weekNo || isoWeek(r.ws), ...G.map(g => r.pg[g] ? fh(r.pg[g].h) : 0), fh(r.ac)]);
+  download(`Fab completed jobs log ${today()}.csv`, csv(rows), 'text/csv');
+}
+function download(name, text, type) { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type })); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000); }
+
+/* ---------- events ---------- */
+const ACT = {
+  import: () => { $('#file').value = ''; $('#file').click(); },
+  paste: pasteDlg,
+  close: () => $('#dlg').close(),
+  edit: el => editDlg(el.dataset.mo),
+  start: el => { if ($('#dlg').open) $('#dlg').close(); startJob(el.dataset.mo); },
+  unwip: el => { const mo = el.dataset.mo, w = S.wip[mo]; if (w && confirm(`Take ${mo} off WIP? Its booked hours are discarded.`)) { for (const [id, b] of Object.entries(S.book)) if (b.w === w.key) delete S.book[id]; delete S.wip[mo]; save(); $('#dlg').close(); render(); } },
+  bookRow: el => { const i = document.getElementById('bk-' + el.dataset.mo); bookHours(el.dataset.mo, +i.value); },
+  complete: el => completeDlg(el.dataset.mo),
+  unlog: el => unlog(el.dataset.id),
+  unlogMo: el => { $('#dlg').close(); const l = lastLog(el.dataset.mo); if (l) unlog(l.id); },
+  addLog: addLogDlg,
+  addJob: () => addJobDlg(),
+  editManual: el => addJobDlg(el.dataset.mo),
+  delManual: el => { const mo = el.dataset.mo; if (!confirm(`Delete ${mo} from the plan?`)) return; delete S.manual[mo]; delete S.ov[mo]; $('#dlg').close(); save(); render(); },
+  shareMenu: () => { TAB = 'settings'; render(); },
+  signIn: () => signInDlg(),
+  signOut: () => { if (!confirm('Sign out on this device? The data stays on this device, but changes won\'t reach the team until someone signs in again.')) return; CLOUD.signOut(); SYNC.fh = null; SYNC.state = 'off'; SYNC.err = ''; render(); badge(); },
+  shareCreate: async () => {
+    try {
+      const fh = await showSaveFilePicker({ suggestedName: 'Fab Week Planner data.json', types: [{ description: 'Fab Week Planner data', accept: { 'application/json': ['.json'] } }] });
+      await attach(fh, 'create');
+    } catch (e) { if (e.name !== 'AbortError') toast(e.message); }
+  },
+  shareOpen: async () => {
+    let fh;
+    try { [fh] = await showOpenFilePicker({ types: [{ description: 'Fab Week Planner data', accept: { 'application/json': ['.json'] } }] }); } catch (e) { if (e.name !== 'AbortError') toast(e.message); return; }
+    const mine = S.jobs.length || logs().length || Object.keys(S.wip).length;
+    openDlg('Open shared file', `<p>Connect this PC to <b>${esc(fh.name)}</b>?</p>${mine ? '<p>This PC already has its own schedule data. Normally you want the team\'s data only.</p>' : ''}`,
+      `<button class="btn" data-act="close">Cancel</button>${mine ? '<button class="btn" id="shM">Merge this PC\'s data in</button>' : ''}<button class="btn pri" id="shR">Use the shared file</button>`);
+    $('#shR').onclick = () => { $('#dlg').close(); attach(fh, 'replace').catch(e => toast(e.message)); };
+    if ($('#shM')) $('#shM').onclick = () => { $('#dlg').close(); attach(fh, 'merge').catch(e => toast(e.message)); };
+  },
+  reconnect: async () => {
+    try { if (await SYNC.fh.requestPermission({ mode: 'readwrite' }) === 'granted') { SYNC.state = 'on'; SYNC.err = ''; await SYNC.run(); render(); } }
+    catch (e) { toast(e.message); }
+  },
+  syncNow: () => SYNC.run().then(() => { render(); toast('Synced'); }),
+  disconnect: async () => { if (!confirm('Stop using the shared file on this PC? Your copy stays in this browser.')) return; SYNC.fh = null; SYNC.state = 'off'; SYNC.err = ''; await idb('del'); render(); },
+  logWeek: el => { LW = el.dataset.ws; render(); document.querySelector('#lw').scrollIntoView({ behavior: 'smooth' }); },
+  logCsv: () => logs().length ? exportLog() : toast('Nothing logged yet'),
+  printWeek: () => S.jobs.length ? printWeek() : toast('Load a file first'),
+  csv: () => S.jobs.length ? exportPlan() : toast('Load a file first'),
+  backup: () => download(`Fab week planner backup ${today()}.json`, JSON.stringify(S, null, 1), 'application/json'),
+  restore: () => { const i = document.createElement('input'); i.type = 'file'; i.accept = '.json'; i.onchange = async () => { try { const s = JSON.parse(await i.files[0].text()); if (!Array.isArray(s.jobs)) throw 0; if (CLOUD) { S = merge(upgrade(s), S); save(); render(); toast('Merged into the team\'s data'); return; } S = upgrade(s); save(); render(); toast('Backup restored'); } catch (e) { toast('That is not a planner backup'); } }; i.click(); },
+  clearHand: () => { if (confirm('Clear every planned-hours change, pin, hold, expedite and note? (WIP and the completed log are kept.)')) { S.ov = {}; save(); render(); } },
+  wipe: () => { if (confirm('Remove EVERYTHING: the loaded file, WIP and the completed log? If you are connected to the shared file this clears it for the whole team. Save a backup first if you need it.')) { const set = S.set; S = structuredClone(DEF); S.set = set; save(); render(); } }
+};
+document.addEventListener('click', e => {
+  const tb = e.target.closest('[data-tab]'); if (tb) { TAB = tb.dataset.tab; return render(); }
+  const cb = e.target.closest('input[data-done]');
+  if (cb) { e.preventDefault(); const mo = cb.dataset.done, l = lastLog(mo); if (l && l.weekStart === S.weekStart) unlog(l.id); else completeDlg(mo); return; }
+  const st = e.target.closest('th[data-sort]'); if (st) { const k = st.dataset.sort; Q.dir = Q.sort === k ? -Q.dir : 1; Q.sort = k; return render(); }
+  const a = e.target.closest('[data-act]');
+  if (a && !(a.dataset.act === 'edit' && a.hasAttribute('draggable') && e.target.closest('input,select,textarea,button'))) ACT[a.dataset.act](a);
+});
+document.addEventListener('change', e => {
+  const t = e.target;
+  if (t.id === 'file') { if (t.files[0]) loadFile(t.files[0]); return; }
+  if (t.dataset.f) {
+    const mo = t.dataset.mo;
+    if (t.dataset.f === 'hrs') return setOv(mo, { hrs: t.value === '' ? null : +t.value });
+    if (t.dataset.f === 'exp') return setOv(mo, { exp: t.checked });
+    if (t.dataset.f === 'note') return setOv(mo, { note: t.value.trim() });
+    if (t.dataset.f === 'plan') return t.value === '' ? setOv(mo, { must: null, hold: null }) : placeJob(mo, t.value === 'must' ? 'plan' : 'hold');
+  }
+  if (t.dataset.wf === 'remain') { const w = S.wip[t.dataset.mo]; if (w) { w.remain = t.value === '' ? null : +t.value; save(); render(); } return; }
+  if (t.dataset.lf) {
+    const l = S.log[t.dataset.id]; if (!l) return;
+    if (t.dataset.lf === 'actualH') l.actualH = +t.value || 0; else l.note = t.value.trim();
+    save(); return render();
+  }
+  if (t.hasAttribute('data-me')) { localStorage.setItem(ME_KEY, t.value.trim()); return toast('Name saved on this PC'); }
+  if (t.id === 'lw') { LW = t.value; return render(); }
+  if (t.id === 'qw') { Q.where = t.value; return render(); }
+  for (const [attr, k] of [['excl', 'excl'], ['wst', 'wipSt']]) if (t.dataset[attr] != null) { const s = t.dataset[attr]; S.set[k] = S.set[k].filter(x => norm(x) !== norm(s)); if (t.checked) S.set[k].push(s); save(); return render(); }
+  if (t.dataset.s) {
+    const k = t.dataset.s;
+    if (k === 'capMode') { S.set.capMode = t.checked ? 'file' : 'manual'; if (t.checked && S.set.fileHours != null) S.set.weekCap = S.set.fileHours; }
+    else if (k === 'weekCap') { S.set.weekCap = +t.value || 0; S.set.capMode = 'manual'; if (S.weekStart && S.weeks[S.weekStart]) S.weeks[S.weekStart].cap = S.set.weekCap; }
+    else if (k === 'order') S.set.order = t.value.split('\n').map(s => s.trim()).filter(Boolean);
+    else if (k === 'weekStart') S.weekStart = t.value ? mondayOf(t.value) : '';
+    else S[k] = t.value.trim();
+    save(); render();
+  }
+});
+document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.id && e.target.id.startsWith('bk-')) bookHours(e.target.id.slice(3), +e.target.value); });
+document.addEventListener('input', e => { if (e.target.id === 'q') { Q.text = e.target.value; const pos = e.target.selectionStart; render(); const q = $('#q'); q.focus(); q.setSelectionRange(pos, pos); } });
+document.addEventListener('dragstart', e => { const c = e.target.closest && e.target.closest('[draggable][data-mo]'); if (c) e.dataTransfer.setData('text/x-mo', c.dataset.mo); });
+document.addEventListener('dragover', e => {
+  const col = e.target.closest && e.target.closest('[data-drop]');
+  if (col && e.dataTransfer.types.includes('text/x-mo')) { e.preventDefault(); document.querySelectorAll('.col.drag').forEach(c => c !== col && c.classList.remove('drag')); col.classList.add('drag'); }
+  else if (e.dataTransfer.types.includes('Files')) e.preventDefault();
+});
+document.addEventListener('dragleave', e => { const col = e.target.closest && e.target.closest('[data-drop]'); if (col && !col.contains(e.relatedTarget)) col.classList.remove('drag'); });
+document.addEventListener('drop', e => {
+  e.preventDefault(); document.querySelectorAll('.col.drag').forEach(c => c.classList.remove('drag'));
+  const mo = e.dataTransfer.getData('text/x-mo');
+  if (mo) { const col = e.target.closest('[data-drop]'); if (col) placeJob(mo, col.dataset.drop); return; }
+  const f = e.dataTransfer.files && e.dataTransfer.files[0]; if (f) loadFile(f);
+});
+S = load(); snapBase();
+render();
+resumeShare();
+idb('get', null, 'products').then(v => { if (v && v.map) { PROD = mkProd(new Map(v.map), v.name, v.at); render(); } }).catch(() => {}).then(pullProducts);
+// web edition: the product list is shared through the cloud, so iPads never need to load the 8 MB Products.xlsx themselves
+async function pullProducts() {
+  if (!CLOUD || !CLOUD.signedIn()) return;
+  try {
+    const at = await CLOUD.productsAt(); if (!at || (PROD && PROD.at >= at)) return;
+    const v = await CLOUD.getProducts(); if (!v || !v.map) return;
+    PROD = mkProd(new Map(v.map), v.name, v.at); await idb('put', v, 'products').catch(() => {});
+    if (tagProducts()) save();
+    render();
+  } catch (e) { console.warn('product list', e); }
+}
+function signInDlg() {
+  if (!CLOUD) return;
+  openDlg('Sign in to Aletek Fab Week Planner', `<p class="sub" style="margin-top:0">Sign in to share the plan with the team. Logins are set up in Supabase (same as the QA Inspection app).</p>
+   <div class="form"><label>Email</label><input id="siE" type="email" autocomplete="username" value="${esc(CLOUD.lastEmail())}">
+    <label>Password</label><input id="siP" type="password" autocomplete="current-password">
+    <label>Your name</label><div><input id="siN" value="${esc(me())}" placeholder="e.g. Sam"> <span class="sub">on this device; recorded against hours and completed jobs</span></div></div>
+   <p id="siErr" style="color:var(--bad)"></p>`,
+    `<button class="btn" data-act="close">Not now</button><button class="btn pri" id="siOk">Sign in</button>`);
+  const go = async () => {
+    $('#siErr').textContent = ''; $('#siOk').disabled = true;
+    try {
+      await CLOUD.signIn($('#siE').value, $('#siP').value);
+      if ($('#siN').value.trim()) localStorage.setItem(ME_KEY, $('#siN').value.trim());
+      $('#dlg').close(); SYNC.fh = CLOUD.handle; SYNC.state = 'on'; SYNC.err = '';
+      await SYNC.run(); render(); pullProducts(); toast('Signed in · team sync on');
+    } catch (e) { $('#siErr').textContent = e.message; } finally { if ($('#siOk')) $('#siOk').disabled = false; }
+  };
+  $('#siOk').onclick = go; $('#siP').onkeydown = e => { if (e.key === 'Enter') go(); };
+}
+window.__plan = { get S() { return S; }, set S(v) { S = v; }, compute, readXlsx, parseExport, applyImport, weekRows, merge, stamp, snapBase, SYNC, attach };
+</script>
+</body>
+</html>
