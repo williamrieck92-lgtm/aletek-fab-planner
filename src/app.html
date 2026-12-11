@@ -578,14 +578,14 @@ function boardHTML(R) {
   const dateTag = x => x.j.mb ? `<span class="tag ${x.overdue ? 'late' : x.dueWk ? 'zero' : ''}">${fd(x.j.mb)}</span>` : '';
   const rows = R.plan.map(x => `<tr class="prow ${x.done ? 'done' : ''}" draggable="true" data-mo="${esc(x.j.mo)}" data-act="edit" title="Click for actions · drag to move">
     <td><input type="checkbox" data-done="${esc(x.j.mo)}" ${x.done ? 'checked' : ''} title="Complete"></td><td class="n">${x.seq}</td>
-    <td><span class="dot ${esc(x.j.type)}"></span><b>${esc(x.j.mo)}</b></td><td>${esc(x.j.type)}</td><td title="${esc(pgJ(x.j))}">${esc(pgShort(pgJ(x.j)))}</td>
+    <td><span class="dot ${esc(x.j.type)}"></span><b>${esc(x.j.mo)}</b></td><td>${esc(x.j.type)}</td>
     <td><b>${esc(x.j.part)}</b> ${esc(x.j.desc)}${x.j.qty !== '' && x.j.qty !== 1 ? ' × ' + esc(x.j.qty) : ''}</td><td>${esc(x.j.cust)}${x.j.so ? ' <span class="sub">SO ' + esc(x.j.so) + '</span>' : ''}</td>
     <td class="n"><b>${fh(x.h)}</b></td><td class="n sub">${fh(x.cum)}</td>
     <td>${dateTag(x)}</td><td>${esc(x.j.man ? '' : x.j.status)}</td><td>${tags(x)}</td></tr>`).join('');
   return `<div class="wkboard">
    <div class="col" data-drop="plan"><h3>This week's plan <span class="sub">${R.plan.length} jobs · ${fh(R.used)} h of ${fh(R.avail)} h available after WIP</span><span class="sp"></span><button class="btn sm" data-act="printWeek">Print</button></h3>
-    <div class="tw" style="max-height:calc(100vh - 330px)"><table class="plan"><thead><tr><th></th><th class="n">#</th><th>MO</th><th>Type</th><th>Product</th><th>Part / description</th><th>Customer / group</th><th class="n">Hrs</th><th class="n">Cum.</th><th>Mfr before</th><th>Status</th><th></th></tr></thead>
-    <tbody>${rows || '<tr><td colspan="12" class="sub">Nothing in the plan.</td></tr>'}</tbody></table></div>
+    <div class="tw" style="max-height:calc(100vh - 330px)"><table class="plan"><thead><tr><th></th><th class="n">#</th><th>MO</th><th>Type</th><th>Part / description</th><th>Customer / group</th><th class="n">Hrs</th><th class="n">Cum.</th><th>Mfr before</th><th>Status</th><th></th></tr></thead>
+    <tbody>${rows || '<tr><td colspan="11" class="sub">Nothing in the plan.</td></tr>'}</tbody></table></div>
     <div class="sub" style="margin-top:6px">Order: expedite, then status, then earliest Mfr-before. Red date = already past; amber = due this week. Drag a job onto <b>In progress – WIP</b> to start it, or onto <b>Not in the plan</b> to hold it.</div></div>
    <div class="col side" data-drop="hold"><h3>Not in the plan</h3><div class="cap">Drop a job here to hold it back</div>
     <details open data-drop="wip" style="background:#e6fcf5;border-radius:6px;padding:4px 6px"><summary>In progress – WIP (${R.wip.length} · ${fh(R.reserve)} h reserved)</summary><div class="sub" style="margin-bottom:6px">Their remaining hours come off the week first. Book hours and complete them on the WIP tab.</div>${R.wip.map(x => cardHTML(x)).join('') || '<div class="sub">None</div>'}</details>
@@ -973,9 +973,9 @@ function printWeek() {
   // late = Manufacture-before already passed when the week starts (same rule as the board); due = falls inside the week
   const lateD = x => !x.done && x.j.mb && x.j.mb < R.ws ? Math.round((dOf(ref) - dOf(x.j.mb)) / 864e5) : 0;
   const due = x => !x.done && x.j.mb && x.j.mb >= R.ws && x.j.mb <= R.we;
-  const head = hrs => `<tr><th>#</th><th>Type</th><th>Product</th><th>MO</th><th>Part</th><th>Description</th><th>Qty</th><th>SO</th>${hrs ? '<th>Hrs</th>' : ''}<th>Mfr before</th><th>Status</th><th>Note</th><th>Done</th><th>Actual hrs</th><th>Who</th></tr>`;
+  const head = hrs => `<tr><th>#</th><th>Type</th><th>MO</th><th>Part</th><th>Description</th><th>Qty</th><th>SO</th>${hrs ? '<th>Hrs</th>' : ''}<th>Mfr before</th><th>Status</th><th>Note</th><th>Done</th><th>Actual hrs</th><th>Who</th></tr>`;
   const row = (x, n, hrs) => { const ld = lateD(x);
-    return `<tr class="${ld ? 'late' : due(x) ? 'due' : ''}"><td>${n}</td><td>${esc(x.j.type)}</td><td>${esc(pgShort(pgJ(x.j)))}</td><td><b>${esc(x.j.mo)}</b>${x.o.exp ? ' ★' : ''}</td><td>${esc(x.j.part)}</td><td>${esc(x.j.desc)}</td><td>${esc(x.j.qty)}</td><td>${esc(x.j.so)}</td>${hrs ? `<td>${fh(x.h)}</td>` : ''}<td class="mb">${fd(x.j.mb)}${ld ? ` <span class="lt">LATE ${ld} d</span>` : due(x) ? ' <span class="dw">DUE</span>' : ''}</td><td>${esc(x.j.man ? 'Added' : x.j.status)}</td><td>${esc(x.o.note || '')}</td><td class="box">${x.done ? '✓' : '☐'}</td><td class="wr">${x.done ? fh(x.l.actualH) : ''}</td><td class="wr"></td></tr>`; };
+    return `<tr class="${ld ? 'late' : due(x) ? 'due' : ''}"><td>${n}</td><td>${esc(x.j.type)}</td><td><b>${esc(x.j.mo)}</b>${x.o.exp ? ' ★' : ''}</td><td>${esc(x.j.part)}</td><td>${esc(x.j.desc)}</td><td>${esc(x.j.qty)}</td><td>${esc(x.j.so)}</td>${hrs ? `<td>${fh(x.h)}</td>` : ''}<td class="mb">${fd(x.j.mb)}${ld ? ` <span class="lt">LATE ${ld} d</span>` : due(x) ? ' <span class="dw">DUE</span>' : ''}</td><td>${esc(x.j.man ? 'Added' : x.j.status)}</td><td>${esc(x.o.note || '')}</td><td class="box">${x.done ? '✓' : '☐'}</td><td class="wr">${x.done ? fh(x.l.actualH) : ''}</td><td class="wr"></td></tr>`; };
   const nl = a => a.filter(lateD).length, lateTxt = a => nl(a) ? ` · <span style="color:#e30414">${nl(a)} late</span>` : '';
   const logo = $('header .logo').src, by = me();
   $('#print').innerHTML = `<div class="pg">
@@ -990,8 +990,8 @@ function printWeek() {
 const csvq = v => { const s = String(v == null ? '' : v); return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
 const csv = rows => '﻿' + rows.map(r => r.map(csvq).join(',')).join('\r\n');
 function exportPlan() {
-  const R = compute(), rows = [['Section', 'Seq', 'Type', 'Product type', 'Sales order', 'Customer / Stock group', 'MO Number', 'Part', 'Part description', 'Qty', 'Hours', 'Cum. hours', 'Manufacture before', 'Dispatch', 'Status', 'WIP booked hrs', 'Expedite', 'Completed', 'Actual hrs', 'Note']];
-  const line = (sec, n, x, cum) => [sec, n, x.j.type, pgJ(x.j), x.j.so, x.j.cust, x.j.mo, x.j.part, x.j.desc, x.j.qty, fh(x.h), cum == null ? '' : fh(cum), x.j.mb, x.j.disp, x.j.status, x.w ? fh(booked(x.w)) : '', x.o.exp ? 'Y' : '', x.done ? x.l.date : '', x.done ? x.l.actualH : '', x.o.note || ''];
+  const R = compute(), rows = [['Section', 'Seq', 'Type', 'Sales order', 'Customer / Stock group', 'MO Number', 'Part', 'Part description', 'Qty', 'Hours', 'Cum. hours', 'Manufacture before', 'Dispatch', 'Status', 'WIP booked hrs', 'Expedite', 'Completed', 'Actual hrs', 'Note']];
+  const line = (sec, n, x, cum) => [sec, n, x.j.type, x.j.so, x.j.cust, x.j.mo, x.j.part, x.j.desc, x.j.qty, fh(x.h), cum == null ? '' : fh(cum), x.j.mb, x.j.disp, x.j.status, x.w ? fh(booked(x.w)) : '', x.o.exp ? 'Y' : '', x.done ? x.l.date : '', x.done ? x.l.actualH : '', x.o.note || ''];
   R.wip.forEach((x, i) => rows.push(line('WIP (hours left)', i + 1, x)));
   R.plan.forEach(x => rows.push(line('Week plan', x.seq, x, x.cum)));
   for (const [lab, arr] of [['Completed from WIP', R.wipDone], ["Didn't fit", R.nofit], ['Held', R.held], ['Completed earlier', R.prior], ['Not fab work', R.off]]) arr.forEach(x => rows.push(line(lab, '', x)));
